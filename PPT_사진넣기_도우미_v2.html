@@ -577,6 +577,8 @@ async function analyze(buf, includePics, opts){
       slide.slots.push(slot);
     }
     if(!slide.title) slide.title = firstText;
+    // 그림이 있는 슬라이드의 이름표 없는 빈 상자는 유아 답을 쓰는 칸으로 보고 빼기 (필요하면 미리보기에서 눌러 다시 정함)
+    if(slide.slots.some(s=>s.kind==="pic")) slide.slots = slide.slots.filter(s=>s.kind!=="auto");
     for(const n of opts.news) if(n.slideNo===slide.no){ n.path = path; slide.slots.push(n); }
     {
       const skip = new Set(); for(const s of slide.slots){ skip.add(s.elIdx); for(const c of s.companions||[]) skip.add(c); }
@@ -759,14 +761,14 @@ async function placeFiles(files){
   if(!imgs.length){ toast("고른 곳에 사진 파일이 없어요. jpg, png 같은 사진 파일을 골라 주세요."); return; }
   const usable = state.slots.filter(s=>s.ok);
   const byNum = Object.fromEntries(usable.map(s=>[s.num,s]));
-  const taken = new Set(); const plan = []; const rest = []; let unknownNum = 0;
+  const taken = new Set(); const plan = []; const rest = []; const unknown = [];
   for(const f of imgs){
     const base = f.name.normalize("NFC").replace(/\.[^.]+$/,"");
     const m = base.match(/^\s*0*(\d{1,3})\s*[-_.~]\s*0*(\d{1,2})(?!\d)/);
     if(m){
       const s = byNum[(+m[1])+"-"+(+m[2])];
       if(s && !taken.has(s)){ taken.add(s); plan.push([s,f,"num"]); continue; }
-      if(!s){ unknownNum++; rest.push(f); continue; }
+      if(!s){ unknown.push((+m[1])+"-"+(+m[2])); continue; } // 없는 번호는 엉뚱한 자리를 덮지 않게 넣지 않음
     }
     const nb = norm(base);
     const cand = usable.filter(s=>!taken.has(s) && s.name && norm(s.name).length>=2 && nb.includes(norm(s.name)))
@@ -790,8 +792,8 @@ async function placeFiles(files){
   let msg = parts.length ? parts.join(", ")+"을 넣었어요." : "넣은 사진이 없어요.";
   if(left.length) msg += ` 빈 자리가 모자라 ${left.length}장은 남았어요.`;
   if(fail) msg += ` 열 수 없는 사진 ${fail}장(HEIC 등)은 건너뛰었어요.`;
-  if(unknownNum) msg += ` (없는 번호가 붙은 사진 ${unknownNum}장은 빈 자리에 넣었어요)`;
-  toast(msg, 5000);
+  if(unknown.length) msg += ` ${unknown.slice(0,5).join(", ")}${unknown.length>5?" 등":""} 자리가 없어서 사진 ${unknown.length}장은 넣지 않았어요. 필요하면 원하는 자리에 직접 끌어다 놓아 주세요.`;
+  toast(msg, unknown.length ? 9000 : 5000);
 }
 
 /* ---------- 화면 ---------- */
