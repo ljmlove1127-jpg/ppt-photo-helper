@@ -220,7 +220,7 @@ dialog.zoom .map.edit{cursor:default}
   <details><summary>어떤 곳을 사진 자리로 알아보나요?</summary>
     <p>파워포인트의 그림 개체 틀(빈 칸 가운데 그림 아이콘이 있는 곳), 그리고 도형 안에 <code>[사진: 시장]</code>처럼 적어 둔 곳이에요. <code>📷</code>로 시작하는 글도 알아봐요. '이미 들어 있는 사진도 바꿀 자리로 보기'를 켜면 지금 들어 있는 사진도 바꿀 수 있어요. 아주 작은 아이콘은 빼요.</p></details>
   <details><summary>사진 자리를 못 찾았어요</summary>
-    <p>이름표가 없는 PPT라면 '이름표 없는 빈 네모 상자도 사진 자리로 찾기'를 켜세요. 다른 도형을 품지 않은 빈 네모 상자를 사진 자리로 찾아요. 자리를 하나도 못 찾으면 이 기능이 저절로 켜져요. 그래도 빠진 곳이 있으면 슬라이드 미리보기를 눌러 큰 화면에서 상자를 누르세요. 누른 상자가 사진 자리가 되고, 사진 자리를 다시 누르면 빠져요.</p></details>
+    <p>이름표가 없는 PPT라면 '이름표 없는 빈 네모 상자도 사진 자리로 찾기'를 켜세요. 다른 도형을 품지 않은 빈 네모 상자를 사진 자리로 찾아요. 자리를 하나도 못 찾으면 이 기능과 '이미 들어 있는 사진도 바꿀 자리로 보기'가 함께 저절로 켜져서, 카드 위에 얹힌 사진도 자리로 찾아요. 그래도 빠진 곳이 있으면 슬라이드 미리보기를 눌러 큰 화면에서 상자를 누르세요. 누른 상자가 사진 자리가 되고, 사진 자리를 다시 누르면 빠져요.</p></details>
   <details><summary>사진 자리를 더 만들고 싶어요</summary>
     <p>슬라이드 미리보기를 누르고 '새 자리 그리기'를 고른 뒤, 사진이 들어갈 곳을 끌어서 네모를 그리세요. 한 번만 누르면 기본 크기로 생겨요. 새 자리는 그 슬라이드의 마지막 번호 다음 번호(예: 3-2 다음 3-3)를 받아서, 이미 붙인 사진 파일 번호가 바뀌지 않아요. 사진 자리가 없는 슬라이드는 아래쪽 '사진 자리가 없는 슬라이드'에 모여 있어요. 새 자리에 사진을 넣지 않으면 저장할 때 아무것도 더해지지 않아요.</p></details>
   <details><summary>번호는 어떤 순서로 붙나요?</summary>
@@ -497,6 +497,15 @@ function findEmptyBoxes(shapes, sldW, sldH, srels, zip, path, skip){
   });
   return out;
 }
+// 그림 바로 밑에 그림을 감싸는 카드 상자가 있는지 (머리띠 막대 위 로고처럼 훨씬 큰 상자는 아님)
+function onCard(shapes, k, a){
+  const cx = a.x+a.cx/2, cy = a.y+a.cy/2, area = a.cx*a.cy;
+  return shapes.some((o,i)=>{
+    if(i===k || o.localName!=="sp" || !hasLook(o)) return false;
+    const r = xfrmOf(o); if(!r) return false; const b = toAbs(o, r), ba = b.cx*b.cy;
+    return ba > area && ba <= 3*area && cx>b.x && cx<b.x+b.cx && cy>b.y && cy<b.y+b.cy;
+  });
+}
 function emptyOverrides(){ return {add:new Set(), drop:new Set(), news:[]}; }
 async function analyze(buf, includePics, opts){
   opts = opts || {autoBoxes:false, ...emptyOverrides()};
@@ -547,7 +556,11 @@ async function analyze(buf, includePics, opts){
       if(!r && ph) r = await inheritedXfrm(zip, path, ph, cache);
       const ok = !!(r && r.cx>0 && r.cy>0);
       const abs = ok ? toAbs(sh, r) : {x:0,y:0,cx:0,cy:0};
-      if(kind==="pic" && ok && !opts.add.has(okey) && !auto.has(k) && (abs.cx*abs.cy) < 0.012*sldW*sldH) continue; // 작은 아이콘 빼기 (빈 네모 찾기의 최소 크기와 같게: 7칸짜리 썸네일은 남김)
+      // 작은 아이콘·로고 빼기. 단, 카드(제 크기의 3배 안쪽 상자)에 얹힌 그림은 작은 썸네일이어도 사진 자리
+      if(kind==="pic" && ok && !opts.add.has(okey) && !auto.has(k)){
+        const ar = abs.cx*abs.cy, S = sldW*sldH;
+        if(ar < 0.03*S && !(ar >= 0.005*S && onCard(shapes, k, abs))) continue;
+      }
       // 이미 들어 있는 사진 미리보기
       let existingUrl = null;
       if(isPic){
@@ -1010,8 +1023,9 @@ async function openPpt(file){
   try{
     if(state) state.slots.forEach(s=>{ s.photo&&URL.revokeObjectURL(s.photo.url); s.existingUrl&&URL.revokeObjectURL(s.existingUrl); });
     state = null;
+    $("autoBoxes").checked = false; $("incPics").checked = false; // 앞 PPT에서 저절로 켠 설정을 새 PPT로 넘기지 않기
     await load(file, await file.arrayBuffer());
-    afterLoad(true);
+    await afterLoad(true);
   }catch(e){ console.error(e); toast(e.message||"파일을 여는 중 문제가 생겼어요.", 4500); }
 }
 async function afterLoad(announce){
