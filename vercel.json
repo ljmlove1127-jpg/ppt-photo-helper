@@ -1,0 +1,5 @@
+{
+  "buildCommand": "cp PPT_사진넣기_도우미_v2.html deploy/index.html",
+  "outputDirectory": "deploy",
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noai, noimageai" }] }]
+}
