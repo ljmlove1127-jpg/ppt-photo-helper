@@ -463,25 +463,30 @@ function findBoxSlots(shapes, sldW, sldH){
   });
   return {res, consumed};
 }
-// 그림 개체이거나, 그림으로 채운 도형(캔바 등이 사진을 이렇게 내보냄)
-const picLike = sh => sh.localName==="pic" || !!kid(kid(sh,NS.p,"spPr"),NS.a,"blipFill");
-// 투명 배경 그림(스티커·장식)인지: 파일 머리만 읽음. PNG 알파/tRNS, GIF, 벡터 그림이면 장식으로 봄
+// 그림 개체이거나, 그림으로 늘려 채운 도형(캔바 등이 사진을 이렇게 내보냄). 무늬(tile)로 채운 카드나 글이 든 상자는 아님
+const picLike = sh => {
+  if(sh.localName==="pic") return true;
+  const bf = kid(kid(sh,NS.p,"spPr"),NS.a,"blipFill");
+  return !!bf && !kid(bf,NS.a,"tile") && !Array.from(sh.getElementsByTagNameNS(NS.a,"t")).some(t=>t.textContent.trim());
+};
+// 투명 배경 그림(스티커·꾸밈)인지. 작게 줄여 반 넘게 비치는 점이 25%를 넘으면 꾸밈
+// (캔바 꾸밈 그림은 33~85%, 동그랗게 오린 사진은 약 21%, 모서리 둥근 사진은 몇 %라 사진으로 남음)
+const decorCache = new WeakMap(); // 같은 PPT를 다시 읽을 때(자리 고치기) 검사를 되풀이하지 않음
 async function decorImage(sh, srels, zip, path, cache){
   const blip = sh.getElementsByTagNameNS(NS.a,"blip")[0]; const rid = blip && blip.getAttributeNS(NS.r,"embed");
   const r = rid && srels[rid]; if(!r || r.mode==="External") return false;
   const t = resolvePath(path, r.target); if(t in cache) return cache[t];
   const f = zip.file(t); let v = false;
-  if(f && /\.(gif|svg|emf|wmf)$/i.test(t)) v = true;
-  else if(f && /\.png$/i.test(t)){
-    const b = await f.async("uint8array"); const ct = b[25]; let alpha = ct===4 || ct===6;
+  if(f && /\.(svg|emf|wmf)$/i.test(t)) v = true;
+  else if(f && /\.(png|gif|webp)$/i.test(t)){
+    const b = await f.async("uint8array"); let alpha = !/\.png$/i.test(t) || b[25]===4 || b[25]===6;
     if(!alpha) for(let i=33;i+8<b.length;){ const len=(b[i]<<24|b[i+1]<<16|b[i+2]<<8|b[i+3])>>>0, ty=String.fromCharCode(b[i+4],b[i+5],b[i+6],b[i+7]);
       if(ty==="tRNS"){ alpha = true; break; } if(ty==="IDAT") break; i += 12+len; }
-    // 투명 칸이 있어도 실제로 비친 곳이 있어야 장식: 작게 줄여 투명한 점이 3% 넘는지 봄 (화면 캡처 같은 불투명 PNG 사진은 남김)
     if(alpha) try{
-      const bmp = await createImageBitmap(new Blob([b],{type:"image/png"}), {resizeWidth:48, resizeHeight:48});
+      const bmp = await createImageBitmap(new Blob([b]), {resizeWidth:48, resizeHeight:48});
       const cv = document.createElement("canvas"); cv.width = cv.height = 48; const g = cv.getContext("2d"); g.drawImage(bmp,0,0); bmp.close();
-      const d = g.getImageData(0,0,48,48).data; let n = 0; for(let i=3;i<d.length;i+=4) if(d[i]<250) n++;
-      v = n > 0.03*48*48;
+      const d = g.getImageData(0,0,48,48).data; let n = 0; for(let i=3;i<d.length;i+=4) if(d[i]<128) n++;
+      v = n > 0.25*48*48;
     }catch(e){ v = false; }
   }
   return cache[t] = v;
@@ -531,6 +536,14 @@ function onCard(shapes, k, a){
     return ba > area && ba <= 3*area && cx>b.x && cx<b.x+b.cx && cy>b.y && cy<b.y+b.cy;
   });
 }
+// 자기보다 작은 그림을 품은 그림(그림으로 채운 카드·액자)은 바탕이지 사진 자리가 아님
+function holdsPic(shapes, k, a){
+  return shapes.some((o,i)=>{
+    if(i===k || !picLike(o)) return false;
+    const r = xfrmOf(o); if(!r) return false; const b = toAbs(o, r), cx = b.x+b.cx/2, cy = b.y+b.cy/2;
+    return b.cx*b.cy < 0.9*a.cx*a.cy && cx>a.x && cx<a.x+a.cx && cy>a.y && cy<a.y+a.cy;
+  });
+}
 // 같은 크기 그림이 또 있으면 사진 모음(썸네일 줄)으로 봄. 로고는 보통 한 장뿐
 function sameSizeTwin(shapes, k, a){
   const near = (p,q) => Math.abs(p-q) <= 0.05*Math.max(p,q);
@@ -551,7 +564,8 @@ async function analyze(buf, includePics, opts){
   const sldW = sz?+sz.getAttribute("cx"):12192000, sldH = sz?+sz.getAttribute("cy"):6858000;
   const prels = await readRels(zip, "ppt/presentation.xml");
   const ids = Array.from(pres.getElementsByTagNameNS(NS.p,"sldId"));
-  const slides = [], allSlots = [], cache = {}, decor = {};
+  const slides = [], allSlots = [], cache = {};
+  if(!decorCache.has(buf)) decorCache.set(buf, {}); const decor = decorCache.get(buf); let decorSkipped = 0;
   const theme = await loadTheme(zip);
   for(let i=0;i<ids.length;i++){
     const rel = prels[ids[i].getAttributeNS(NS.r,"id")]; if(!rel) continue;
@@ -594,7 +608,8 @@ async function analyze(buf, includePics, opts){
       if(kind==="pic" && ok && !opts.add.has(okey) && !auto.has(k)){
         const ar = abs.cx*abs.cy, S = sldW*sldH;
         if(ar < 0.03*S && !(ar >= 0.005*S && onCard(shapes, k, abs)) && !(ar >= 0.01*S && sameSizeTwin(shapes, k, abs))) continue;
-        if(await decorImage(sh, srels, zip, path, decor)) continue; // 투명 배경 스티커·꾸밈 그림은 사진 자리 아님
+        if(holdsPic(shapes, k, abs)) continue;
+        if(await decorImage(sh, srels, zip, path, decor)){ decorSkipped++; continue; } // 투명 배경 스티커·꾸밈 그림은 사진 자리 아님
       }
       // 이미 들어 있는 사진 미리보기
       let existingUrl = null;
@@ -626,7 +641,7 @@ async function analyze(buf, includePics, opts){
     numberSlots(slide);
     slides.push(slide); allSlots.push(...slide.slots);
   }
-  return {sldW, sldH, slides, slots: allSlots};
+  return {sldW, sldH, slides, slots: allSlots, decorSkipped};
 }
 // 책 읽는 순서로 번호: 위 줄부터, 같은 줄은 왼쪽부터
 function numberSlots(slide){
@@ -667,15 +682,18 @@ function htmlCandidates(slide, includePics){
   const out = [];
   for(const e of slide.querySelectorAll("*")){
     if(/^(SCRIPT|STYLE|TEMPLATE|IMG)$/.test(e.tagName)) continue;
-    if(isLabelText(e.textContent.trim()) && !Array.from(e.children).some(c=>isLabelText(c.textContent.trim()))) out.push({el:e, kind:"label"});
+    if(!isLabelText(e.textContent.trim()) || Array.from(e.children).some(c=>isLabelText(c.textContent.trim()))) continue;
+    const el = e.closest(".slot") || e; // 이름표가 <span>으로 나뉘어도 .slot 상자 전체를 자리로
+    if(!out.some(o=>o.el===el)) out.push({el, kind:"label"});
   }
   if(includePics) for(const img of slide.querySelectorAll("img")){
     const w = cssPx(img,"width"), h = cssPx(img,"height");
     if((w && w<80) || (h && h<80)) continue; // 작은 아이콘
     out.push({el:img, kind:"pic"});
   }
-  return out.sort((a,b)=> a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  return out; // 이름표 먼저, 그림은 뒤: '이미 들어 있는 사진도…'를 켜고 꺼도 이름표 자리의 열쇠(elIdx)가 그대로
 }
+const docOrder = (a,b)=> a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 function analyzeHtml(text, includePics, opts){
   const doc = new DOMParser().parseFromString(text, "text/html");
   const secs = htmlSlides(doc);
@@ -688,18 +706,20 @@ function analyzeHtml(text, includePics, opts){
     htmlCandidates(sec, inc).forEach((c, k)=>{
       if(opts.drop.has(slide.no+":"+k)) return;
       const t = c.el.textContent.trim(), m = t.match(LABEL_RE);
-      let label = m && m[1] ? m[1].trim() : (c.kind==="label" ? t.replace(/^\s*📷\s*/,"").replace(/^\d{1,3}\s*-\s*\d{1,2}\s*/,"").trim() : (c.el.getAttribute("alt")||""));
+      let label = m ? (m[1]||"").trim() : (c.kind==="label" ? t.replace(/^\s*📷\s*/,"").replace(/^\d{1,3}\s*-\s*\d{1,2}\s*/,"").trim() : (c.el.getAttribute("alt")||""));
       if(label==="사진") label = "";
       const nm = t.split("[")[0].match(/(\d{1,3})\s*-\s*(\d{1,2})/);
       const w = cssPx(c.el,"width")||400, hh = cssPx(c.el,"height")||300;
       const src = c.el.tagName==="IMG" ? c.el.getAttribute("src")||"" : "";
       slide.slots.push({key:"", num: nm ? (+nm[1])+"-"+(+nm[2]) : "", slideNo:slide.no, path:i, elIdx:k, spid:null, kind:c.kind,
         label, name:label, x:0, y:0, cx:w, cy:hh, abs:{x:0,y:k,cx:w,cy:hh}, ok:true, inGroup:false, companions:[],
-        existingUrl: /^data:image\//.test(src) ? src : null, photo:null, mode:"fill", pos:50});
+        existingUrl: /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(src) ? src : null, photo:null, mode:"fill", pos:50, _el:c.el});
     });
+    slide.slots.sort((a,b)=>docOrder(a._el,b._el)); for(const s of slide.slots) delete s._el;
     // 적힌 번호를 쓰고, 없거나 겹치면 슬라이드-순서
+    for(const s of slide.slots){ if(s.num && !used.has(s.num)) used.add(s.num); else s.num = ""; }
     let n = 0;
-    for(const s of slide.slots){ n++; if(!s.num || used.has(s.num)) s.num = slide.no+"-"+n; while(used.has(s.num)) s.num = slide.no+"-"+(++n); used.add(s.num); s.key = s.num; }
+    for(const s of slide.slots){ if(!s.num){ do n++; while(used.has(slide.no+"-"+n)); s.num = slide.no+"-"+n; used.add(s.num); } s.key = s.num; }
     slides.push(slide); allSlots.push(...slide.slots);
   });
   return {sldW:1280, sldH:720, slides, slots:allSlots};
@@ -732,7 +752,7 @@ async function buildHtml(){
 /* ---------- 슬라이드 그림 파일 (사진 자리는 교사가 그림) ---------- */
 const sortByName = fs => fs.slice().sort((a,b)=>a.name.localeCompare(b.name,"ko",{numeric:true}));
 function analyzeImages(pages, opts){
-  // shortcut: 크기가 다른 그림을 섞으면 미리보기는 첫 그림 비율, 위치는 각 그림 기준 비율로 바꿔 저장
+  // shortcut: 크기가 다른 그림을 섞으면 미리보기는 첫 그림 비율, 저장은 각 그림 크기에 맞춰 늘려 그림. 비율이 많이 다르면 자리 모양이 미리보기와 달라짐
   const slides = pages.map((p,i)=>({no:i+1, path:i, title:p.file.name, slots:[], draw:[], bg:`url(${p.url}) center/100% 100% no-repeat`}));
   for(const n of opts.news){ const sl = slides[n.slideNo-1]; if(sl){ n.path = sl.path; sl.slots.push(n); } }
   for(const sl of slides) numberSlots(sl);
@@ -754,9 +774,10 @@ async function buildImages(){
     const kx = p.w/W, ky = p.h/H;
     for(const s of state.slots.filter(s=>s.path===i && s.photo)){
       const ph = await createImageBitmap(s.photo.blob);
-      if(s.mode==="fit"){ const b = fitBox(s); g.drawImage(ph, b.x*kx, b.y*ky, b.cx*kx, b.cy*ky); }
-      else { const c = cropRect(s), f = v=>v/100000;
-        g.drawImage(ph, f(c.l)*ph.width, f(c.t)*ph.height, ph.width*(1-f(c.l)-f(c.r)), ph.height*(1-f(c.t)-f(c.b)), s.x*kx, s.y*ky, s.cx*kx, s.cy*ky); }
+      const t = {...s, x:s.x*kx, y:s.y*ky, cx:s.cx*kx, cy:s.cy*ky}; // 이 그림 크기 기준 자리 (크기가 다른 그림을 섞어도 사진이 찌그러지지 않게)
+      if(s.mode==="fit"){ const b = fitBox(t); g.drawImage(ph, b.x, b.y, b.cx, b.cy); }
+      else { const c = cropRect(t), f = v=>v/100000;
+        g.drawImage(ph, f(c.l)*ph.width, f(c.t)*ph.height, ph.width*(1-f(c.l)-f(c.r)), ph.height*(1-f(c.t)-f(c.b)), t.x, t.y, t.cx, t.cy); }
       ph.close(); placed++;
     }
     const png = !/\.jpe?g$/i.test(p.file.name);
@@ -859,13 +880,14 @@ async function buildPptx(){
       const spid = isNew ? String(nextId++) : slot.spid;
       const geom = kid(spPr, NS.a, "prstGeom") || kid(spPr, NS.a, "custGeom"); // 캔바의 둥근 틀 등 모양 유지
       const geomXml = geom ? new XMLSerializer().serializeToString(geom) : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
+      const ln = kid(spPr, NS.a, "ln"); const lnXml = ln ? new XMLSerializer().serializeToString(ln) : ""; // 원래 틀 테두리 유지
       let xAttrs = "";
       if(xfrm) for(const at of ["rot","flipH","flipV"]) if(xfrm.hasAttribute(at)) xAttrs += ` ${at}="${xfrm.getAttribute(at)}"`;
       let box, src = "";
       if(slot.mode==="fit"){ box = fitBox(slot); }
       else { box = {x:slot.x,y:slot.y,cx:slot.cx,cy:slot.cy}; const c = cropRect(slot); src = `<a:srcRect l="${c.l}" t="${c.t}" r="${c.r}" b="${c.b}"/>`; }
       const xml =
-`<p:pic xmlns:p="${NS.p}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><p:nvPicPr><p:cNvPr id="${spid}" name="사진 ${esc(slot.num)}" descr="${esc(tagText(slot))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/>${src}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm${xAttrs}><a:off x="${Math.round(box.x)}" y="${Math.round(box.y)}"/><a:ext cx="${Math.round(box.cx)}" cy="${Math.round(box.cy)}"/></a:xfrm>${geomXml}</p:spPr></p:pic>`;
+`<p:pic xmlns:p="${NS.p}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><p:nvPicPr><p:cNvPr id="${spid}" name="사진 ${esc(slot.num)}" descr="${esc(tagText(slot))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/>${src}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm${xAttrs}><a:off x="${Math.round(box.x)}" y="${Math.round(box.y)}"/><a:ext cx="${Math.round(box.cx)}" cy="${Math.round(box.cy)}"/></a:xfrm>${geomXml}${lnXml}</p:spPr></p:pic>`;
       const picEl = doc.importNode(parseXml(xml).documentElement, true);
       if(isNew){ spTree.appendChild(picEl); placed++; continue; }
       el.parentNode.replaceChild(picEl, el);
@@ -1124,7 +1146,7 @@ function slotCard(s){
     if(s.mode==="fill") enablePan(c.querySelector(".window img"), c.querySelector(".window"), s, ar);
   }
   if(!s.photo){ const t = document.createElement("div"); t.className="tools"; t.innerHTML = `<button class="tool" data-a="drop" style="margin-left:auto">자리 빼기</button>`; c.appendChild(t); }
-  c.querySelectorAll('[data-a="drop"]').forEach(b=>b.onclick=()=>dropSlot(s.key));
+  c.querySelectorAll('[data-a="drop"]').forEach(b=>{ if(state.type==="html") b.remove(); else b.onclick=()=>dropSlot(s.key); });
   if(!s.ok){ const w=document.createElement("div"); w.className="warn"; w.textContent="크기 정보가 없는 자리라 사진을 넣을 수 없어요."; c.appendChild(w); }
   else if(s.inGroup){ const w=document.createElement("div"); w.className="warn"; w.textContent="그룹 안에 있는 자리예요. 저장한 뒤 위치를 한번 확인해 주세요."; c.appendChild(w); }
   const win = c.querySelector(".window");
@@ -1219,6 +1241,7 @@ async function openPpt(file){
     await afterLoad(true);
   }catch(e){ console.error(e); toast(e.message||"파일을 여는 중 문제가 생겼어요.", 4500); }
 }
+const decorNote = ()=> state.decorSkipped ? ` 투명 배경 꾸밈 그림 ${state.decorSkipped}곳은 뺐어요. 사진이면 미리보기에서 눌러 넣어 주세요.` : "";
 async function afterLoad(announce){
   $("hero").classList.add("hidden"); $("work").classList.remove("hidden");
   // 이름표 붙은 자리가 하나도 없으면 빈 네모 상자를 저절로 찾아 보기
@@ -1226,11 +1249,11 @@ async function afterLoad(announce){
   if(!state.slots.length && !($("autoBoxes").checked && $("incPics").checked)){
     $("autoBoxes").checked = true; $("incPics").checked = true;
     await load(state.file, state.buf);
-    if(state.slots.length){ render(); toast(`이름표가 붙은 사진 자리가 없어서, 들어 있는 사진과 빈 네모 상자 ${state.slots.length}곳을 사진 자리로 찾았어요. 아닌 곳은 슬라이드 미리보기를 눌러 빼 주세요.`, 8000); return; }
+    if(state.slots.length){ render(); toast(`이름표가 붙은 사진 자리가 없어서, 들어 있는 사진과 빈 네모 상자 ${state.slots.length}곳을 사진 자리로 찾았어요.${decorNote()} 아닌 곳은 슬라이드 미리보기를 눌러 빼 주세요.`, 8000); return; }
   }
   render();
   if(!state.slots.length) toast("사진 자리를 찾지 못했어요. 아래 슬라이드 미리보기를 눌러 상자를 고르거나, '새 자리 그리기'로 자리를 만들어 주세요.", 8000);
-  else if(announce) toast(`사진 자리 ${state.slots.length}곳을 찾았어요.`);
+  else if(announce) toast(`사진 자리 ${state.slots.length}곳을 찾았어요.${decorNote()}`, state.decorSkipped ? 7000 : 2800);
 }
 
 const openPicker = ()=>{ $("pptInput").value=""; $("pptInput").click(); };
