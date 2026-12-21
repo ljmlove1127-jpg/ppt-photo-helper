@@ -547,7 +547,7 @@ async function analyze(buf, includePics, opts){
       if(!r && ph) r = await inheritedXfrm(zip, path, ph, cache);
       const ok = !!(r && r.cx>0 && r.cy>0);
       const abs = ok ? toAbs(sh, r) : {x:0,y:0,cx:0,cy:0};
-      if(kind==="pic" && ok && !opts.add.has(okey) && !auto.has(k) && (abs.cx*abs.cy) < 0.03*sldW*sldH) continue; // 작은 아이콘 빼기
+      if(kind==="pic" && ok && !opts.add.has(okey) && !auto.has(k) && (abs.cx*abs.cy) < 0.012*sldW*sldH) continue; // 작은 아이콘 빼기 (빈 네모 찾기의 최소 크기와 같게: 7칸짜리 썸네일은 남김)
       // 이미 들어 있는 사진 미리보기
       let existingUrl = null;
       if(isPic){
@@ -1017,10 +1017,11 @@ async function openPpt(file){
 async function afterLoad(announce){
   $("hero").classList.add("hidden"); $("work").classList.remove("hidden");
   // 이름표 붙은 자리가 하나도 없으면 빈 네모 상자를 저절로 찾아 보기
-  if(!state.slots.length && !$("autoBoxes").checked){
-    $("autoBoxes").checked = true;
+  // (카드 위에 그림이 얹힌 PPT도 있어서 이미 들어 있는 사진도 함께 자리로 봄)
+  if(!state.slots.length && !($("autoBoxes").checked && $("incPics").checked)){
+    $("autoBoxes").checked = true; $("incPics").checked = true;
     await load(state.file, state.buf);
-    if(state.slots.length){ render(); toast(`이름표가 붙은 사진 자리가 없어서, 빈 네모 상자 ${state.slots.length}곳을 사진 자리로 찾았어요. 아닌 곳은 슬라이드 미리보기를 눌러 빼 주세요.`, 8000); return; }
+    if(state.slots.length){ render(); toast(`이름표가 붙은 사진 자리가 없어서, 들어 있는 사진과 빈 네모 상자 ${state.slots.length}곳을 사진 자리로 찾았어요. 아닌 곳은 슬라이드 미리보기를 눌러 빼 주세요.`, 8000); return; }
   }
   render();
   if(!state.slots.length) toast("사진 자리를 찾지 못했어요. 아래 슬라이드 미리보기를 눌러 상자를 고르거나, '새 자리 그리기'로 자리를 만들어 주세요.", 8000);
