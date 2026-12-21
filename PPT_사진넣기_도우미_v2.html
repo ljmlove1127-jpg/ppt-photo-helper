@@ -506,6 +506,15 @@ function onCard(shapes, k, a){
     return ba > area && ba <= 3*area && cx>b.x && cx<b.x+b.cx && cy>b.y && cy<b.y+b.cy;
   });
 }
+// 같은 크기 그림이 또 있으면 사진 모음(썸네일 줄)으로 봄. 로고는 보통 한 장뿐
+function sameSizeTwin(shapes, k, a){
+  const near = (p,q) => Math.abs(p-q) <= 0.05*Math.max(p,q);
+  return shapes.some((o,i)=>{
+    if(i===k || o.localName!=="pic") return false;
+    const r = xfrmOf(o); if(!r) return false; const b = toAbs(o, r);
+    return near(b.cx, a.cx) && near(b.cy, a.cy);
+  });
+}
 function emptyOverrides(){ return {add:new Set(), drop:new Set(), news:[]}; }
 async function analyze(buf, includePics, opts){
   opts = opts || {autoBoxes:false, ...emptyOverrides()};
@@ -559,7 +568,7 @@ async function analyze(buf, includePics, opts){
       // 작은 아이콘·로고 빼기. 단, 카드(제 크기의 3배 안쪽 상자)에 얹힌 그림은 작은 썸네일이어도 사진 자리
       if(kind==="pic" && ok && !opts.add.has(okey) && !auto.has(k)){
         const ar = abs.cx*abs.cy, S = sldW*sldH;
-        if(ar < 0.03*S && !(ar >= 0.005*S && onCard(shapes, k, abs))) continue;
+        if(ar < 0.03*S && !(ar >= 0.005*S && onCard(shapes, k, abs)) && !(ar >= 0.01*S && sameSizeTwin(shapes, k, abs))) continue;
       }
       // 이미 들어 있는 사진 미리보기
       let existingUrl = null;
@@ -579,6 +588,9 @@ async function analyze(buf, includePics, opts){
     if(!slide.title) slide.title = firstText;
     // 그림이 있는 슬라이드의 이름표 없는 빈 상자는 유아 답을 쓰는 칸으로 보고 빼기 (필요하면 미리보기에서 눌러 다시 정함)
     if(slide.slots.some(s=>s.kind==="pic")) slide.slots = slide.slots.filter(s=>s.kind!=="auto");
+    // 다른 사진 자리가 있는 슬라이드의 꽉 찬 그림은 배경으로 보고 빼기
+    const isBg = s => s.kind==="pic" && !opts.add.has(slide.no+":"+s.elIdx) && s.abs.cx*s.abs.cy >= 0.9*sldW*sldH;
+    if(slide.slots.some(s=>!isBg(s))) slide.slots = slide.slots.filter(s=>!isBg(s));
     for(const n of opts.news) if(n.slideNo===slide.no){ n.path = path; slide.slots.push(n); }
     {
       const skip = new Set(); for(const s of slide.slots){ skip.add(s.elIdx); for(const c of s.companions||[]) skip.add(c); }
