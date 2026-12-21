@@ -187,9 +187,9 @@ dialog.zoom .map.edit{cursor:default}
     </div>
   </div>
   <div class="how">
-    <div><b>1</b><p>PPT를 열면 사진 자리마다 <code>2-1</code>처럼 번호가 붙어요. 2번 슬라이드의 왼쪽 위 첫 자리가 2-1이에요.</p></div>
-    <div><b>2</b><p>사진 파일 이름을 번호나 자리 이름으로 시작해 두고 폴더째 고르면 제자리에 들어가요.</p></div>
-    <div><b>3</b><p>PPT로 저장해요. 사진의 촬영 위치와 기기 정보는 지워지고, 원래 파일은 그대로 남아요.</p></div>
+    <div><b>1</b><p>PPT·HTML을 열면 사진 자리마다 <code>2-1</code>처럼 번호가 붙어요(2번 슬라이드의 왼쪽 위 첫 자리가 2-1). 못 찾은 곳이 있거나 슬라이드 그림(PNG·JPG)이면 '사진 자리 자동으로 찾기'를 누르세요. 틀린 자리는 빼고, 빠진 곳은 미리보기에서 그려서 고쳐요.</p></div>
+    <div><b>2</b><p>사진 파일 이름을 번호나 자리 이름으로 시작해 두고 폴더째 고르면 제자리에 들어가요. 번호가 없거나 겹치는 사진은 넣지 않고 알려 줘요.</p></div>
+    <div><b>3</b><p>연 형식 그대로(PPT·HTML·그림) 저장해요. 사진의 촬영 위치와 기기 정보는 지워지고, 원래 파일은 그대로 남아요.</p></div>
   </div>
 </section>
 <input id="pptInput" type="file" accept=".pptx,.pptm,.ppsx,.html,.htm,image/*" multiple class="hidden">
@@ -208,6 +208,7 @@ dialog.zoom .map.edit{cursor:default}
     <label><input type="checkbox" id="incPics"> 이미 들어 있는 사진도 바꿀 자리로 보기</label>
     <label><input type="checkbox" id="autoBoxes"> 이름표 없는 빈 네모 상자도 사진 자리로 찾기</label>
     <label><input type="checkbox" id="removeEmpty"> 사진을 넣지 않은 자리는 지우고 저장</label>
+    <button class="btn quiet" id="autoBtn" style="padding:0">사진 자리 자동으로 찾기</button>
     <button class="btn quiet" id="listBtn" style="padding:0">번호 목록 내려받기</button>
   </div>
   <input id="bulkInput" type="file" accept="image/*,.heic,.heif" multiple class="hidden">
@@ -758,6 +759,50 @@ function analyzeImages(pages, opts){
   for(const sl of slides) numberSlots(sl);
   return {sldW:pages[0].w, sldH:pages[0].h, slides, slots:slides.flatMap(s=>s.slots)};
 }
+// 슬라이드 그림에서 사진 자리 어림잡기 (틀릴 수 있음: 교사가 빼고 그려서 고치는 것을 전제로 함). 돌려주는 값은 0~1 비율.
+// 320px로 줄인 뒤 배경색이 아닌 점끼리 이은 덩어리를 봄. 덩어리 색이 40가지 이상 = 사진(글자는 글자색·바탕색과 그 사이 색뿐).
+// 덩어리 테두리가 한 가지 색이면 카드·액자로 보고 그 안을 그 색을 바탕으로 다시 살핌. 안이 비고 한 색으로 꽉 찬 네모 = 빈 사진 자리.
+async function detectImageSlots(file){
+  const b0 = await createImageBitmap(file), W = 320, H = Math.max(8, Math.round(W*b0.height/b0.width)); b0.close();
+  const bmp = await createImageBitmap(file, {resizeWidth:W, resizeHeight:H, resizeQuality:"medium"});
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"); g.drawImage(bmp,0,0); bmp.close();
+  const d = g.getImageData(0,0,W,H).data, q = new Int16Array(W*H);
+  for(let i=0;i<W*H;i++) q[i] = (d[i*4]>>5)<<6 | (d[i*4+1]>>5)<<3 | (d[i*4+2]>>5);
+  const most = (x0,y0,x1,y1, ring)=>{ const m = new Map(); let n = 0;
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ if(ring && y>y0 && y<y1 && x>x0 && x<x1) continue; const c = q[y*W+x]; m.set(c,(m.get(c)||0)+1); n++; }
+    const [c,k] = [...m].sort((a,b)=>b[1]-a[1])[0]; return {c, share:k/n}; };
+  const out = [], seen = new Uint8Array(W*H);
+  (function scan(x0,y0,x1,y1, bg, depth){
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+      const s0 = y*W+x; if(seen[s0] || q[s0]===bg) continue;
+      const stack = [s0], cols = new Set(); let bx0=x, by0=y, bx1=x, by1=y, n=0; seen[s0] = 1;
+      while(stack.length){ const i = stack.pop(), px = i%W, py = i/W|0; n++; if(cols.size<64) cols.add(q[i]);
+        bx0=Math.min(bx0,px); by0=Math.min(by0,py); bx1=Math.max(bx1,px); by1=Math.max(by1,py);
+        for(const j of [px+1<=x1?i+1:-1, px-1>=x0?i-1:-1, py+1<=y1?i+W:-1, py-1>=y0?i-W:-1]) if(j>=0 && !seen[j] && q[j]!==bg){ seen[j] = 1; stack.push(j); } }
+      const bw = bx1-bx0+1, bh = by1-by0+1; if(bw*bh < 0.015*W*H) continue;
+      const ring = most(bx0,by0,bx1,by1,true);
+      if(ring.share >= 0.85 && depth < 2 && bw>4 && bh>4){ // 카드·액자: 안쪽을 다시 살핌
+        const before = out.length;
+        for(let yy=by0+1;yy<by1;yy++) for(let xx=bx0+1;xx<bx1;xx++) seen[yy*W+xx] = 0;
+        scan(bx0+1, by0+1, bx1-1, by1-1, ring.c, depth+1);
+        for(let yy=by0;yy<=by1;yy++) for(let xx=bx0;xx<=bx1;xx++) seen[yy*W+xx] = 1; // 안쪽은 다 살핌 (같은 상자를 다시 세지 않게)
+        if(out.length > before) continue;
+        if(most(bx0,by0,bx1,by1,false).share >= 0.97 && ring.c!==bg) out.push({x:bx0,y:by0,w:bw,h:bh}); // 안이 빈 단색 네모 = 빈 사진 자리
+        continue;
+      }
+      if(cols.size >= 40) out.push({x:bx0,y:by0,w:bw,h:bh});
+    }
+  })(0,0,W-1,H-1, most(0,0,W-1,H-1,false).c, 0);
+  // 한 사진 안의 흰 곳(바탕색) 때문에 조각나면 붙어 있는 조각끼리 합치기 (사진 사이 틈은 보통 3점 넘게 벌어짐)
+  for(let merged=true; merged;){ merged = false;
+    for(let a=0;a<out.length;a++) for(let b=a+1;b<out.length;b++){ const A=out[a], B=out[b], gap = 2;
+      if(A.x+A.w+gap < B.x || B.x+B.w+gap < A.x || A.y+A.h+gap < B.y || B.y+B.h+gap < A.y) continue;
+      const x = Math.min(A.x,B.x), y = Math.min(A.y,B.y); A.w = Math.max(A.x+A.w,B.x+B.w)-x; A.h = Math.max(A.y+A.h,B.y+B.h)-y; A.x = x; A.y = y;
+      out.splice(b,1); merged = true; b--; } }
+  return out.map(o=>({x:o.x/W, y:o.y/H, cx:o.w/W, cy:o.h/H}))
+    .filter(b=>{ const area = b.cx*b.cy, r = (b.cx*W)/(b.cy*H); return area >= 0.015 && area <= 0.8 && r >= 0.2 && r <= 5; })
+    .sort((a,b)=> Math.abs(a.y-b.y) < 0.05 ? a.x-b.x : a.y-b.y);
+}
 async function loadPages(files){
   const pages = [];
   for(const file of sortByName(files)){
@@ -1087,6 +1132,11 @@ async function dropSlot(key){
   await reanalyze();
   toast(`${num} 자리를 뺐어요. 같은 슬라이드의 번호가 다시 매겨질 수 있어요.`, 3600);
 }
+function newSlot(sl, X, Y, CX, CY, created){
+  return {key:"", num:"", slideNo:sl.no, path:sl.path, elIdx:null, spid:null, kind:"new", label:"", name:"",
+    x:X, y:Y, cx:CX, cy:CY, abs:{x:X,y:Y,cx:CX,cy:CY}, ok:true, inGroup:false, companions:[], existingUrl:null,
+    photo:null, mode:"fill", pos:50, created: created || Date.now()};
+}
 function enableDraw(map, sl){
   let st = null, box = null;
   const frac = e=>{ const r = map.getBoundingClientRect();
@@ -1104,9 +1154,7 @@ function enableDraw(map, sl){
       X = Math.min(Math.max(0, s0.x*W-CX/2), W-CX); Y = Math.min(Math.max(0, s0.y*H-CY/2), H-CY);
     }
     [X,Y,CX,CY] = [X,Y,CX,CY].map(Math.round);
-    const slot = {key:"", num:"", slideNo:sl.no, path:sl.path, elIdx:null, spid:null, kind:"new", label:"", name:"",
-      x:X, y:Y, cx:CX, cy:CY, abs:{x:X,y:Y,cx:CX,cy:CY}, ok:true, inGroup:false, companions:[], existingUrl:null,
-      photo:null, mode:"fill", pos:50, created:Date.now()};
+    const slot = newSlot(sl, X, Y, CX, CY);
     state.overrides.news.push(slot); zoomMode = "pick";
     await reanalyze();
     toast(`${slot.num} 자리를 새로 만들었어요. 이제 사진을 넣어 주세요.`, 4000);
@@ -1268,6 +1316,28 @@ $("folderBtn").onclick = ()=>{ $("folderInput").value=""; $("folderInput").click
 $("folderInput").onchange = e=>placeFiles(Array.from(e.target.files));
 $("incPics").onchange = async ()=>{ if(!state) return; await load(state.file, state.buf); render(); toast(`번호를 다시 매겼어요. 사진 자리는 ${state.slots.length}곳이에요.`); };
 $("autoBoxes").onchange = async ()=>{ if(!state) return; await load(state.file, state.buf); render(); toast($("autoBoxes").checked ? `빈 네모 상자까지 찾았어요. 사진 자리는 ${state.slots.length}곳이에요.` : `이름표가 붙은 자리만 보여요. 사진 자리는 ${state.slots.length}곳이에요.`); };
+$("autoBtn").onclick = async ()=>{
+  if(!state) return;
+  if(state.type!=="img"){
+    if(state.type==="pptx") $("autoBoxes").checked = true;
+    $("incPics").checked = true; await load(state.file, state.buf); render();
+    toast(`들어 있는 사진${state.type==="pptx"?"과 빈 네모 상자":""}까지 찾았어요. 사진 자리는 ${state.slots.length}곳이에요.${state.type==="pptx"?decorNote():" HTML은 앱이 못 찾은 자리를 손으로 더할 수 없어요."}`, 7000);
+    return;
+  }
+  const btn = $("autoBtn"); btn.disabled = true; let n = 0, t = Date.now();
+  try{
+    for(const [i,p] of state.buf.entries()){
+      const sl = state.slides[i]; if(sl.slots.length) continue; // 이미 자리가 있는 그림은 그대로 (두 번 눌러도 겹치지 않게)
+      for(const b of await detectImageSlots(p.file)){
+        const [X,Y,CX,CY] = [b.x*state.sldW, b.y*state.sldH, b.cx*state.sldW, b.cy*state.sldH].map(Math.round);
+        state.overrides.news.push(newSlot(sl, X, Y, CX, CY, t++)); n++;
+      }
+    }
+    await reanalyze();
+    toast(n ? `사진 자리 ${n}곳을 어림잡아 찾았어요. 틀린 자리는 '자리 빼기'로 빼고, 빠진 곳은 그림을 눌러 그려 주세요.` : "사진처럼 보이는 곳을 찾지 못했어요. 그림을 눌러 사진 자리를 그려 주세요.", 8000);
+  }catch(e){ console.error(e); toast("자리를 찾는 중 문제가 생겼어요: "+e.message, 5000); }
+  btn.disabled = false;
+};
 $("listBtn").onclick = ()=>{
   const lines = [`${state.name} 사진 자리 목록`, "파일 이름을 번호로 시작하면(예: 2-1.jpg, 2-1 시장.jpg) 그 자리에 들어가요.", ""];
   for(const sl of state.slides){ if(!sl.slots.length) continue; lines.push(`[${sl.no}번 슬라이드] ${sl.title||""}`); for(const s of sl.slots) lines.push(`  ${s.num}  ${s.name||"(이름 없음)"}`); lines.push(""); }
