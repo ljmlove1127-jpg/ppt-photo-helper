@@ -387,14 +387,14 @@ async function drawItems(zip, path, shapes, srels, theme, skip){
   for(let k=0;k<shapes.length;k++){
     if(skip.has(k)) continue;
     const sh = shapes[k]; const r = xfrmOf(sh); if(!r) continue;
-    const it = {k, pic: sh.localName==="pic", a: toAbs(sh, r), fill:null, line:null, geom:"", paras:[], img:null, anchor:null};
+    const it = {k, pic: picLike(sh), a: toAbs(sh, r), fill:null, line:null, geom:"", paras:[], img:null, anchor:null};
     const spPr = kid(sh,NS.p,"spPr");
     if(spPr){
       it.fill = colorOf(kid(spPr,NS.a,"solidFill"), theme);
       const ln = kid(spPr,NS.a,"ln"); if(ln) it.line = colorOf(kid(ln,NS.a,"solidFill"), theme);
       const g = kid(spPr,NS.a,"prstGeom"); if(g) it.geom = g.getAttribute("prst");
     }
-    if(sh.localName==="pic"){
+    if(picLike(sh)){
       const blip = sh.getElementsByTagNameNS(NS.a,"blip")[0]; const rid = blip && blip.getAttributeNS(NS.r,"embed");
       const t = rid && srels[rid] && srels[rid].mode!=="External" ? resolvePath(path, srels[rid].target) : null;
       const f = t && zip.file(t);
@@ -463,6 +463,29 @@ function findBoxSlots(shapes, sldW, sldH){
   });
   return {res, consumed};
 }
+// 그림 개체이거나, 그림으로 채운 도형(캔바 등이 사진을 이렇게 내보냄)
+const picLike = sh => sh.localName==="pic" || !!kid(kid(sh,NS.p,"spPr"),NS.a,"blipFill");
+// 투명 배경 그림(스티커·장식)인지: 파일 머리만 읽음. PNG 알파/tRNS, GIF, 벡터 그림이면 장식으로 봄
+async function decorImage(sh, srels, zip, path, cache){
+  const blip = sh.getElementsByTagNameNS(NS.a,"blip")[0]; const rid = blip && blip.getAttributeNS(NS.r,"embed");
+  const r = rid && srels[rid]; if(!r || r.mode==="External") return false;
+  const t = resolvePath(path, r.target); if(t in cache) return cache[t];
+  const f = zip.file(t); let v = false;
+  if(f && /\.(gif|svg|emf|wmf)$/i.test(t)) v = true;
+  else if(f && /\.png$/i.test(t)){
+    const b = await f.async("uint8array"); const ct = b[25]; let alpha = ct===4 || ct===6;
+    if(!alpha) for(let i=33;i+8<b.length;){ const len=(b[i]<<24|b[i+1]<<16|b[i+2]<<8|b[i+3])>>>0, ty=String.fromCharCode(b[i+4],b[i+5],b[i+6],b[i+7]);
+      if(ty==="tRNS"){ alpha = true; break; } if(ty==="IDAT") break; i += 12+len; }
+    // 투명 칸이 있어도 실제로 비친 곳이 있어야 장식: 작게 줄여 투명한 점이 3% 넘는지 봄 (화면 캡처 같은 불투명 PNG 사진은 남김)
+    if(alpha) try{
+      const bmp = await createImageBitmap(new Blob([b],{type:"image/png"}), {resizeWidth:48, resizeHeight:48});
+      const cv = document.createElement("canvas"); cv.width = cv.height = 48; const g = cv.getContext("2d"); g.drawImage(bmp,0,0); bmp.close();
+      const d = g.getImageData(0,0,48,48).data; let n = 0; for(let i=3;i<d.length;i+=4) if(d[i]<250) n++;
+      v = n > 0.03*48*48;
+    }catch(e){ v = false; }
+  }
+  return cache[t] = v;
+}
 const BOX_GEOMS = /^(rect|roundRect|snipRoundRect|round1Rect|round2SameRect|round2DiagRect|snip1Rect|snip2SameRect|snip2DiagRect|plaque)$/;
 // 눈에 보이는 면이나 테두리가 있는 도형인지
 function hasLook(sh){
@@ -490,10 +513,10 @@ function findEmptyBoxes(shapes, sldW, sldH, srels, zip, path, skip){
     const area = b.a.cx*b.a.cy, ar = b.a.cx/b.a.cy;
     if(area < 0.012*S || area > 0.7*S || ar < 0.2 || ar > 5) return;
     if(b.sh.localName==="pic"){ if(brokenPic(b.sh, srels, zip, path)) out.add(bi); return; }
-    if(b.sh.localName!=="sp" || b.text || b.sh.getElementsByTagNameNS(NS.p,"ph")[0]) return;
+    if(b.sh.localName!=="sp" || picLike(b.sh) || b.text || b.sh.getElementsByTagNameNS(NS.p,"ph")[0]) return;
     const g = kid(kid(b.sh,NS.p,"spPr"),NS.a,"prstGeom"); if(g && !BOX_GEOMS.test(g.getAttribute("prst"))) return;
     if(!hasLook(b.sh)) return;
-    const holds = info.some((o,oi)=> oi!==bi && o.a && o.a.cx*o.a.cy < area*0.95 && (o.text || o.sh.localName==="pic" || hasLook(o.sh)) &&
+    const holds = info.some((o,oi)=> oi!==bi && o.a && o.a.cx*o.a.cy < area*0.95 && (o.text || picLike(o.sh) || hasLook(o.sh)) &&
       o.a.x+o.a.cx/2 > b.a.x && o.a.x+o.a.cx/2 < b.a.x+b.a.cx && o.a.y+o.a.cy/2 > b.a.y && o.a.y+o.a.cy/2 < b.a.y+b.a.cy);
     if(!holds) out.add(bi);
   });
@@ -503,7 +526,7 @@ function findEmptyBoxes(shapes, sldW, sldH, srels, zip, path, skip){
 function onCard(shapes, k, a){
   const cx = a.x+a.cx/2, cy = a.y+a.cy/2, area = a.cx*a.cy;
   return shapes.some((o,i)=>{
-    if(i===k || o.localName!=="sp" || !hasLook(o)) return false;
+    if(i===k || o.localName!=="sp" || picLike(o) || !hasLook(o)) return false;
     const r = xfrmOf(o); if(!r) return false; const b = toAbs(o, r), ba = b.cx*b.cy;
     return ba > area && ba <= 3*area && cx>b.x && cx<b.x+b.cx && cy>b.y && cy<b.y+b.cy;
   });
@@ -512,7 +535,7 @@ function onCard(shapes, k, a){
 function sameSizeTwin(shapes, k, a){
   const near = (p,q) => Math.abs(p-q) <= 0.05*Math.max(p,q);
   return shapes.some((o,i)=>{
-    if(i===k || o.localName!=="pic") return false;
+    if(i===k || !picLike(o)) return false;
     const r = xfrmOf(o); if(!r) return false; const b = toAbs(o, r);
     return near(b.cx, a.cx) && near(b.cy, a.cy);
   });
@@ -528,7 +551,7 @@ async function analyze(buf, includePics, opts){
   const sldW = sz?+sz.getAttribute("cx"):12192000, sldH = sz?+sz.getAttribute("cy"):6858000;
   const prels = await readRels(zip, "ppt/presentation.xml");
   const ids = Array.from(pres.getElementsByTagNameNS(NS.p,"sldId"));
-  const slides = [], allSlots = [], cache = {};
+  const slides = [], allSlots = [], cache = {}, decor = {};
   const theme = await loadTheme(zip);
   for(let i=0;i<ids.length;i++){
     const rel = prels[ids[i].getAttributeNS(NS.r,"id")]; if(!rel) continue;
@@ -554,7 +577,7 @@ async function analyze(buf, includePics, opts){
       for(const s of [descr, text, name]){ const m = s.match(LABEL_RE); if(m){ kind="label"; label=(m[1]||"").trim(); break; } }
       if(!kind && /^📷/.test(text)){ kind="label"; label=text.replace(/^📷\s*/,"").trim(); }
       if(!kind && /^PHOTO[_:\s-]?/i.test(name)){ kind="label"; label=name.replace(/^PHOTO[_:\s-]?/i,"").trim(); }
-      const isPic = sh.localName==="pic";
+      const isPic = picLike(sh);
       if(boxes.has(k)){ kind = "box"; if(!label) label = boxes.get(k).label; }
       if(!kind && auto.has(k)) kind = isPic ? "pic" : "auto";
       if(!kind && opts.add.has(okey)) kind = isPic ? "pic" : "user";
@@ -571,6 +594,7 @@ async function analyze(buf, includePics, opts){
       if(kind==="pic" && ok && !opts.add.has(okey) && !auto.has(k)){
         const ar = abs.cx*abs.cy, S = sldW*sldH;
         if(ar < 0.03*S && !(ar >= 0.005*S && onCard(shapes, k, abs)) && !(ar >= 0.01*S && sameSizeTwin(shapes, k, abs))) continue;
+        if(await decorImage(sh, srels, zip, path, decor)) continue; // 투명 배경 스티커·꾸밈 그림은 사진 자리 아님
       }
       // 이미 들어 있는 사진 미리보기
       let existingUrl = null;
@@ -833,7 +857,7 @@ async function buildPptx(){
       relRoot.appendChild(rel);
       const spPr = el ? kid(el, NS.p, "spPr") : null; const xfrm = kid(spPr, NS.a, "xfrm");
       const spid = isNew ? String(nextId++) : slot.spid;
-      const geom = kid(spPr, NS.a, "prstGeom");
+      const geom = kid(spPr, NS.a, "prstGeom") || kid(spPr, NS.a, "custGeom"); // 캔바의 둥근 틀 등 모양 유지
       const geomXml = geom ? new XMLSerializer().serializeToString(geom) : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
       let xAttrs = "";
       if(xfrm) for(const at of ["rot","flipH","flipV"]) if(xfrm.hasAttribute(at)) xAttrs += ` ${at}="${xfrm.getAttribute(at)}"`;
