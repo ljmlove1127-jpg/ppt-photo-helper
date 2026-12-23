@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 .hero .formats{margin-top:14px;font-size:13px}
 .how{max-width:1240px;margin:28px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 .how div{border-top:2px solid var(--ink);padding-top:12px}
-.owner{max-width:1240px;margin:28px auto 0;font-size:13px;color:#6B7680}
+.hero .owner{max-width:1240px;margin:28px auto 0;font-size:13px;color:#6B7680}
 .how b{display:block;font-family:var(--num);font-size:26px;line-height:1;margin-bottom:8px}
 .how p{margin:0;color:var(--mute);font-size:14px}
 
@@ -203,7 +203,7 @@ dialog.zoom .map.edit{cursor:default}
   <div class="how">
     <div><b>1</b><p>PPT·HTML을 열면 사진 자리마다 <code>2-1</code>처럼 번호가 붙어요(2번 슬라이드의 왼쪽 위 첫 자리가 2-1). 못 찾은 곳이 있거나 PDF·슬라이드 그림(PNG·JPG)이면 '사진 자리 자동으로 찾기'를 누르세요. 틀린 자리는 빼고, 빠진 곳은 미리보기에서 그려서 고쳐요.</p></div>
     <div><b>2</b><p>사진 파일 이름을 번호나 자리 이름으로 시작해 두고 폴더째 고르면 제자리에 들어가요. 없는 번호이거나 번호가 겹치는 사진은 넣지 않고 알려 줘요.</p></div>
-    <div><b>3</b><p>연 형식 그대로(PPT·HTML·PDF·그림) 저장해요. 새로 넣은 사진의 촬영 위치와 기기 정보는 지워지고, 원래 파일은 그대로 남아요.</p></div>
+    <div><b>3</b><p>연 형식 그대로(PPT·HTML·PDF·그림) 저장해요. 새로 넣은 사진의 촬영 위치·기기 정보와 바뀐 옛 사진은 저장한 파일에 남지 않아요. 원래 파일은 그대로예요.</p></div>
   </div>
   <p class="owner">© 2026 임지명(세종연양유치원) · 허락 없이 복제·배포·AI 학습에 쓸 수 없어요.</p>
 </section>
@@ -236,17 +236,17 @@ dialog.zoom .map.edit{cursor:default}
   <details><summary>어떤 곳을 사진 자리로 알아보나요?</summary>
     <p>파워포인트의 그림 개체 틀(빈 칸 가운데 그림 아이콘이 있는 곳), 그리고 도형 안에 <code>[사진: 시장]</code>처럼 적어 둔 곳이에요. <code>📷</code>로 시작하는 글도 알아봐요. '이미 들어 있는 사진도 바꿀 자리로 보기'를 켜면 지금 들어 있는 사진도 바꿀 수 있어요. 아주 작은 아이콘은 빼요.</p></details>
   <details><summary>사진 자리를 못 찾았어요</summary>
-    <p>이름표가 없는 PPT라면 '이름표 없는 빈 네모 상자도 사진 자리로 찾기'를 켜세요. 다른 도형을 품지 않은 빈 네모 상자를 사진 자리로 찾아요. 자리를 하나도 못 찾으면 이 기능과 '이미 들어 있는 사진도 바꿀 자리로 보기'가 함께 저절로 켜져서, 카드 위에 얹힌 사진도 자리로 찾아요. 슬라이드가 통째로 그림으로 저장된 PPT는 그림 안에서 사진 자리를 어림잡아 찾아요. 그래도 빠진 곳이 있으면 슬라이드 미리보기를 눌러 큰 화면에서 상자를 누르세요. 누른 상자가 사진 자리가 되고, 사진 자리를 다시 누르면 빠져요.</p></details>
+    <p>이름표가 없는 PPT라면 '이름표 없는 빈 네모 상자도 사진 자리로 찾기'를 켜세요. 다른 도형을 품지 않은 빈 네모 상자를 사진 자리로 찾아요. 자리를 하나도 못 찾으면 이 기능과 '이미 들어 있는 사진도 바꿀 자리로 보기'가 함께 저절로 켜져서, 카드 위에 얹힌 사진도 자리로 찾아요. 슬라이드가 통째로 그림으로 저장된 PPT는 그림 안에서 사진 자리를 어림잡아 찾고, 새 사진에 덮인 부분은 밑그림에서도 지워요. 그래도 빠진 곳이 있으면 슬라이드 미리보기를 눌러 큰 화면에서 상자를 누르세요. 누른 상자가 사진 자리가 되고, 사진 자리를 다시 누르면 빠져요.</p></details>
   <details><summary>사진 자리를 더 만들고 싶어요</summary>
-    <p>슬라이드 미리보기를 누르고 '새 자리 그리기'를 고른 뒤, 사진이 들어갈 곳을 끌어서 네모를 그리세요. 한 번만 누르면 기본 크기로 생겨요. 새 자리는 그 슬라이드의 마지막 번호 다음 번호(예: 3-2 다음 3-3)를 받아서, 이미 붙인 사진 파일 번호가 바뀌지 않아요. 사진 자리가 없는 슬라이드는 아래쪽 '사진 자리가 없는 슬라이드'에 모여 있어요. 새 자리에 사진을 넣지 않으면 저장할 때 아무것도 더해지지 않아요.</p></details>
+    <p>슬라이드 미리보기를 누르고 '새 자리 그리기'를 고른 뒤, 사진이 들어갈 곳을 끌어서 네모를 그리세요. 한 번만 누르면 기본 크기로 생겨요. 새 자리는 그 슬라이드의 마지막 번호 다음 번호(예: 3-2 다음 3-3)를 받아서, 이미 붙인 사진 파일 번호가 바뀌지 않아요. 사진 자리가 없는 슬라이드는 아래쪽 '사진 자리가 없는 슬라이드'에 모여 있어요. 새 자리에 사진을 넣지 않으면 저장할 때 아무것도 더해지지 않아요. 이미 있는 사진을 바꾸려면 새로 그리지 말고 그 사진을 누르세요. 그 위에 새로 그리면 옛 사진이 밑에 남아요.</p></details>
   <details><summary>번호는 어떤 순서로 붙나요?</summary>
-    <p>책 읽는 순서예요. 슬라이드 번호 다음에, 위쪽 줄부터 같은 줄에서는 왼쪽부터 1, 2, 3을 붙여요. 높이가 조금 어긋나도 절반 넘게 겹치면 같은 줄로 봐요.</p></details>
+    <p>자리에 <code>📷 2-1 [사진: 이글루]</code>처럼 번호가 적혀 있으면 그 번호를 그대로 써요. 적혀 있지 않거나 번호가 겹치면 책 읽는 순서로 붙여요. 슬라이드 번호 다음에, 위쪽 줄부터 같은 줄에서는 왼쪽부터 1, 2, 3을 붙여요. 높이가 조금 어긋나도 절반 넘게 겹치면 같은 줄로 봐요.</p></details>
   <details><summary>사진 파일 이름은 어떻게 붙이나요?</summary>
     <p><code>2-1.jpg</code>, <code>02-01.jpg</code>, <code>2-1 시장.jpg</code>처럼 번호로 시작하면 그 번호 자리에 들어가요. 자리 이름을 적어 두었다면 <code>시장.jpg</code>처럼 이름만 있어도 돼요. 번호도 이름도 없는 사진은 빈 자리에 번호 순서대로 들어가요. '번호 목록 내려받기'로 자리 목록을 받아 두면 이름 붙이기가 쉬워요.</p></details>
   <details><summary>사진 자리를 키우거나 옮기고 싶어요</summary>
     <p>사진 카드의 '자리 크기'를 누르면 슬라이드가 크게 보여요. 자리 네 귀퉁이의 동그라미를 끌면 자리가 커지고, 가운데를 끌면 옮겨져요. 바꾼 크기는 사진을 넣은 자리에만 저장돼요. HTML 슬라이드는 위치를 알 수 없어서 바꿀 수 없어요.</p></details>
   <details><summary>사진 크기·위치를 맞추거나 자리를 바꾸려면?</summary>
-    <p>사진 아래 '사진 크기' 막대를 움직이세요. '꽉 채우기'에서는 3배까지 키우고, 사진을 끌어서 보일 부분을 맞춰요. '전체 보이기'에서는 사진 전체를 30%까지 작게 줄여요. 번호 옆 손잡이를 다른 자리로 끌면 두 사진이 자리를 바꿔요. 자리 이름은 PPT 안에 함께 저장돼서 다음에 열어도 남아 있어요. 나눠 줄 파일이면 자리 이름에 아이 이름은 쓰지 마세요.</p></details>
+    <p>사진 아래 '사진 크기' 막대를 움직이세요. '꽉 채우기'에서는 3배까지 키우고, 사진을 끌어서 보일 부분을 맞춰요. '전체 보이기'에서는 사진 전체를 30%까지 작게 줄여요. 저장한 파일에는 보이는 부분만 들어가요(HTML은 자리 크기가 적혀 있을 때). 저장한 뒤 다른 부분을 보이게 하려면 이 앱에서 사진을 다시 넣으세요. 번호 옆 손잡이를 다른 자리로 끌면 두 사진이 자리를 바꿔요. 자리 이름은 PPT 안에 함께 저장돼서 다음에 열어도 남아 있어요. 나눠 줄 파일이면 자리 이름에 아이 이름은 쓰지 마세요.</p></details>
   <details><summary>PPT를 PDF나 그림 파일로 저장하려면?</summary>
     <p>저장한 PPT를 파워포인트에서 열고 파일 → 내보내기에서 PDF를, 다른 이름으로 저장에서 PNG나 JPG를 고르세요.</p></details>
   <details><summary>HTML 슬라이드나 슬라이드 그림도 되나요?</summary>
@@ -289,6 +289,11 @@ const MAX_SIDE = 2000;
 // 상자 위에 따로 얹힌 안내 글 ("사진 자리", "사진", "📷" 등)
 const HINT_RE = /^\s*(📷\s*)?(사진|이미지|그림|photo|image|picture)\s*(자리|넣기|넣는\s*곳|들어갈\s*곳|칸|영역|placeholder)?\s*(\(.*\))?\s*$/i;
 const NUMTAG_RE = /^\s*\d{1,3}\s*[-–]\s*\d{1,2}\s*$/;
+// 글 맨 앞에 적힌 자리 번호("📷 2-1 [사진: 이글루]", "사진 9-1 우리 반"). "3-4세 놀이"처럼 번호가 아닌 것은 뺌
+function writtenNum(t){
+  const m = t.match(/^(?:📷\s*사진|📷|사진)\s*(\d{1,3})\s*[-–]\s*(\d{1,2})(?!\d)/) || t.match(/^(\d{1,3})\s*[-–]\s*(\d{1,2})(?=\s|\[|$)/);
+  return m && {num:(+m[1])+"-"+(+m[2]), rest:t.slice(m[0].length).trim()};
+}
 const PPT_RE = /\.(pptx|pptm|ppsx)$/i;
 const PDF_RE = /\.pdf$/i;
 const IMG_FILE_RE = /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/i;
@@ -487,14 +492,13 @@ function findBoxSlots(shapes, sldW, sldH){
     const bi = containerFor(h); if(bi<0) return;
     if(!res.has(bi)) res.set(bi, {label:"", companions:[]});
     const e = res.get(bi); e.companions.push(hi); consumed.add(hi);
-    const m = h.text.match(LABEL_RE);
-    if(m && m[1] && !e.label) e.label = m[1].trim();
-    else if(/^📷/.test(h.text) && !e.label){ const l = h.text.replace(/^📷\s*/,"").trim(); if(l && !HINT_RE.test(l)) e.label = l; }
+    const m = h.text.match(LABEL_RE), w = writtenNum(h.text); e.written ||= w;
+    if(!e.label){ const l = (m ? m[1]||"" : /^📷/.test(h.text) ? (w ? w.rest : h.text).replace(/^📷\s*/,"") : "").trim(); if(m || !HINT_RE.test(l)) e.label = l; }
   });
   // 같은 상자 안의 "2-1" 같은 번호 글도 함께 정리
   info.forEach((h,hi)=>{
     if(consumed.has(hi) || res.has(hi) || !h.a || !NUMTAG_RE.test(h.text)) return;
-    for(const [bi,e] of res) if(inside(h.a, info[bi].a)){ e.companions.push(hi); consumed.add(hi); break; }
+    for(const [bi,e] of res) if(inside(h.a, info[bi].a)){ e.companions.push(hi); consumed.add(hi); e.written ||= writtenNum(h.text); break; }
   });
   return {res, consumed};
 }
@@ -604,7 +608,7 @@ async function analyze(buf, includePics, opts){
   const sldW = sz?+sz.getAttribute("cx"):12192000, sldH = sz?+sz.getAttribute("cy"):6858000;
   const prels = await readRels(zip, "ppt/presentation.xml");
   const ids = Array.from(pres.getElementsByTagNameNS(NS.p,"sldId"));
-  const slides = [], allSlots = [], cache = {};
+  const slides = [], cache = {};
   if(!decorCache.has(buf)) decorCache.set(buf, {}); const decor = decorCache.get(buf); let decorSkipped = 0;
   if(!urlCache.has(buf)) urlCache.set(buf, {}); const urls = urlCache.get(buf);
   const theme = await loadTheme(zip);
@@ -631,9 +635,9 @@ async function analyze(buf, includePics, opts){
       // 사진 자리인지, 이름은 무엇인지
       let kind = null, label = "";
       for(const s of [descr, text, name]){ const m = s.match(LABEL_RE); if(m){ kind="label"; label=(m[1]||"").trim(); break; } }
-      if(!kind && /^📷/.test(text) && !isTitle(sh)){ kind="label"; label=text.replace(/^📷\s*/,"").trim(); }
+      if(!kind && /^📷/.test(text) && !isTitle(sh)){ kind="label"; label=(writtenNum(text)?.rest ?? text).replace(/^📷\s*/,"").trim(); }
       if(!kind && /^PHOTO[_:\s-]?/i.test(name)){ kind="label"; label=name.replace(/^PHOTO[_:\s-]?/i,"").trim(); }
-      const isPic = picLike(sh);
+      const isPic = picLike(sh), written = writtenNum(text) || (LABEL_RE.test(descr) && writtenNum(descr)) || boxes.get(k)?.written;
       if(boxes.has(k)){ kind = "box"; if(!label) label = boxes.get(k).label; }
       if(!kind && sh.localName==="sp" && ph && ph.getAttribute("type")==="pic") kind="ph";
       if(!kind && opts.add.has(okey)) kind = isPic ? "pic" : "user"; // auto보다 먼저: 눌러서 정한 상자는 그림 있는 슬라이드에서도 남음
@@ -666,7 +670,7 @@ async function analyze(buf, includePics, opts){
         if(t && zip.file(t) && /\.(png|jpe?g|gif|bmp|webp)$/i.test(t)) existingUrl = urls[t] ||= URL.createObjectURL(await zip.file(t).async("blob"));
       }
       const slot = { key:"", slideNo:slide.no, path, elIdx:k, spid:cNvPr.getAttribute("id"), kind,
-        label, name:label, x:r?r.x:0, y:r?r.y:0, cx:r?r.cx:0, cy:r?r.cy:0, rot:r?r.rot:0, abs, ok,
+        label, name:label, want: written ? written.num : "", x:r?r.x:0, y:r?r.y:0, cx:r?r.cx:0, cy:r?r.cy:0, rot:r?r.rot:0, abs, ok,
         inGroup: sh.parentElement && sh.parentElement.localName==="grpSp",
         companions: boxes.has(k) ? boxes.get(k).companions : [],
         existingUrl, done: isPic && /^사진 \d{1,3}-\d{1,2}$/.test(name), lost: lostText(text), photo:null, mode:"fill", px:50, py:50, zoom:1 }; // done = 이 앱이 전에 넣은 사진
@@ -684,13 +688,20 @@ async function analyze(buf, includePics, opts){
       slide.bg = await bgOf(zip, path, doc, theme, cache);
       slide.draw = await drawItems(zip, path, shapes, srels, theme, skip, cache, urls);
     }
-    numberSlots(slide);
-    slides.push(slide); allSlots.push(...slide.slots);
+    orderSlots(slide); slides.push(slide);
   }
-  return {sldW, sldH, slides, slots: allSlots, decorSkipped};
+  return {sldW, sldH, slides, slots: numberSlots(slides), decorSkipped};
 }
-// 책 읽는 순서로 번호: 위 줄부터, 같은 줄은 왼쪽부터
-function numberSlots(slide){
+// 자리에 적힌 번호를 먼저 쓰고, 없거나 겹치면 슬라이드-순서
+function numberSlots(slides){
+  const used = new Set(), all = slides.flatMap(sl=>sl.slots);
+  for(const s of all){ s.num = s.want && !used.has(s.want) ? s.want : ""; if(s.num) used.add(s.num); }
+  for(const s of all){ for(let n=1; !s.num; n++) if(!used.has(s.slideNo+"-"+n)){ s.num = s.slideNo+"-"+n; used.add(s.num); } s.key = s.num; }
+  for(const sl of slides) sl.slots.sort((a,b)=>a.num.localeCompare(b.num,"en",{numeric:true}));
+  return slides.flatMap(sl=>sl.slots);
+}
+// 책 읽는 순서로 늘어놓기: 위 줄부터, 같은 줄은 왼쪽부터
+function orderSlots(slide){
   const news = slide.slots.filter(s=>s.kind==="new").sort((a,b)=>a.created-b.created);
   const items = slide.slots.filter(s=>s.kind!=="new").sort((a,b)=>a.abs.y-b.abs.y || a.abs.x-b.abs.x);
   const rows = [];
@@ -702,11 +713,8 @@ function numberSlots(slide){
     if(row){ row.items.push(s); } else rows.push({y:s.abs.y, h:s.abs.cy||1, items:[s]});
   }
   rows.sort((a,b)=>a.y-b.y);
-  let n=0; const ordered=[];
-  for(const rw of rows){ rw.items.sort((a,b)=>a.abs.x-b.abs.x); for(const s of rw.items){ n++; s.num = slide.no+"-"+n; s.key = s.num; ordered.push(s);} }
   // 새로 그린 자리는 그 슬라이드의 마지막 번호 다음 (이미 붙인 번호는 그대로)
-  for(const s of news){ n++; s.num = slide.no+"-"+n; s.key = s.num; ordered.push(s); }
-  slide.slots = ordered;
+  slide.slots = [...rows.flatMap(rw=>rw.items.sort((a,b)=>a.abs.x-b.abs.x)), ...news];
 }
 
 /* ---------- HTML 슬라이드 읽기 (화면에 그리지 않고 글만 읽음: 스크립트 실행 없음) ---------- */
@@ -754,10 +762,10 @@ function analyzeHtml(text, includePics, opts){
       let label = m ? (m[1]||"").trim() : (c.kind==="label" ? t.replace(/^\s*📷\s*/,"").replace(/^\d{1,3}\s*-\s*\d{1,2}\s*/,"").trim() : (c.el.getAttribute("alt")||""));
       if(label==="사진") label = "";
       const nm = t.split("[")[0].match(/(\d{1,3})\s*-\s*(\d{1,2})/);
-      const w = cssPx(c.el,"width")||400, hh = cssPx(c.el,"height")||300;
+      const cw = cssPx(c.el,"width"), ch = cssPx(c.el,"height"), w = cw||400, hh = ch||300;
       const src = c.el.tagName==="IMG" ? c.el.getAttribute("src")||"" : "";
       slide.slots.push({key:"", num: nm ? (+nm[1])+"-"+(+nm[2]) : "", slideNo:slide.no, path:i, elIdx:k, spid:null, kind:c.kind,
-        label, name:label, x:0, y:0, cx:w, cy:hh, abs:{x:0,y:k,cx:w,cy:hh}, ok:true, inGroup:false, companions:[],
+        label, name:label, x:0, y:0, cx:w, cy:hh, abs:{x:0,y:k,cx:w,cy:hh}, noSize:!(cw&&ch), ok:true, inGroup:false, companions:[],
         existingUrl: /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(src) ? src : null, lost: lostText(t), photo:null, mode:"fill", px:50, py:50, zoom:1, _el:c.el});
     });
     slide.slots.sort((a,b)=>docOrder(a._el,b._el)); for(const s of slide.slots) delete s._el;
@@ -770,13 +778,6 @@ function analyzeHtml(text, includePics, opts){
   return {sldW:1280, sldH:720, slides, slots:allSlots};
 }
 const blobToDataUrl = b => new Promise((res,rej)=>{ const r = new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(b); });
-// HTML은 자리 비율을 모르므로, 키운 만큼 사진 자체를 잘라 넣음(잘라 낸 뒤 cover로 채우면 미리보기와 같은 부분이 보임)
-async function zoomedBlob(s){
-  const {w,h,blob} = s.photo, cw = w/s.zoom, ch = h/s.zoom, b = await createImageBitmap(blob);
-  const cv = document.createElement("canvas"); cv.width = Math.max(1,Math.round(cw)); cv.height = Math.max(1,Math.round(ch));
-  cv.getContext("2d").drawImage(b, (w-cw)*s.px/100, (h-ch)*s.py/100, cw, ch, 0, 0, cv.width, cv.height); b.close();
-  return new Promise(r=>cv.toBlob(r, blob.type, 0.92));
-}
 async function buildHtml(){
   const doc = new DOMParser().parseFromString(state.buf, "text/html");
   const secs = htmlSlides(doc), removeEmpty = $("removeEmpty").checked;
@@ -793,7 +794,7 @@ async function buildHtml(){
       else if(el.classList.contains("slot")) Object.assign(img.style, {border:"0", padding:"0", background:"none"}); // 크기가 .slot 스타일에 적혀 있을 수 있어 클래스는 두고 점선 틀만 지움
       if(!img.className) img.removeAttribute("class");
       if(!img.style.width) img.style[img.className ? "maxWidth" : "width"] = "100%"; }
-    img.setAttribute("src", await blobToDataUrl(s.mode==="fill" && s.zoom>1 ? await zoomedBlob(s) : s.photo.blob));
+    img.setAttribute("src", await blobToDataUrl(await visibleBlob(s)));
     img.setAttribute("alt", s.name || s.num);
     for(const a of ["srcset","sizes","data-src","data-srcset"]) img.removeAttribute(a); // 남아 있으면 옛 그림이 새 사진을 덮음
     if(img.closest("picture")) img.closest("picture").querySelectorAll("source").forEach(x=>x.remove());
@@ -816,22 +817,18 @@ const pageBox = sl => { const f = state.type==="img" ? pageFit(state.buf[sl.no-1
 function analyzeImages(pages, opts){
   const slides = pages.map((p,i)=>({no:i+1, path:i, title:p.pt ? "" : p.file.name, slots:[], draw:[], bg:`#D3DAE0 url(${p.url}) center/contain no-repeat`}));
   for(const n of opts.news){ const sl = slides[n.slideNo-1]; if(sl){ n.path = sl.path; sl.slots.push(n); } }
-  // PDF 자리 안에 적힌 번호(사진 9-1)를 쓰고, 없거나 겹치면 슬라이드-순서
-  const used = new Set(), all = slides.flatMap(sl=>{ numberSlots(sl); return sl.slots; });
-  for(const s of all){
+  slides.forEach(orderSlots);
+  for(const s of slides.flatMap(sl=>sl.slots)){ // PDF 자리 안에 적힌 번호(사진 9-1)와 이름
     if(s.want===undefined){ const p = pages[s.slideNo-1], f = pageFit(p, pages[0]), w = p.w*f.k, h = p.h*f.k, l = pdfLabel(p, (s.x-f.x)/w, (s.y-f.y)/h, s.cx/w, s.cy/h); s.want = l.num; s.name = s.name || l.name; }
-    s.num = s.want && !used.has(s.want) ? s.want : ""; if(s.num) used.add(s.num);
   }
-  for(const s of all){ for(let n=1; !s.num; n++) if(!used.has(s.slideNo+"-"+n)){ s.num = s.slideNo+"-"+n; used.add(s.num); } s.key = s.num; }
-  for(const sl of slides) sl.slots.sort((a,b)=>a.num.localeCompare(b.num,"en",{numeric:true}));
-  return {sldW:pages[0].w, sldH:pages[0].h, slides, slots:slides.flatMap(s=>s.slots)};
+  return {sldW:pages[0].w, sldH:pages[0].h, slides, slots:numberSlots(slides)};
 }
-// PDF 자리(0~1 비율) 안의 글에서 번호와 이름 읽기("3-4세 놀이"처럼 번호가 아닌 것은 뺌). 글이 한 글자씩 쪼개진 PDF가 많아 이어 붙인 뒤 봄
+// PDF 자리(0~1 비율) 안의 글에서 번호와 이름 읽기. 글이 한 글자씩 쪼개진 PDF가 많아 이어 붙인 뒤 봄
 function pdfLabel(page, x, y, cx, cy){
   const t = (page.texts||[]).filter(i=>i.x>=x && i.x<=x+cx && i.y>=y && i.y<=y+cy).map(i=>i.s).join("").normalize("NFC").replace(/\s+/g," ").trim();
-  const m = t.match(/^(?:📷\s*사진|📷|사진)\s*(\d{1,3})\s*[-–]\s*(\d{1,2})(?!\d)/) || t.match(/^(\d{1,3})\s*[-–]\s*(\d{1,2})(?=\s|\[|$)/), tag = t.match(LABEL_RE);
-  if(!m && !tag && !/사진|📷/.test(t)) return {num:"", name:""};
-  return {num: m ? (+m[1])+"-"+(+m[2]) : "", name: (tag ? tag[1]||"" : m ? t.slice(m[0].length) : t.replace("📷","")).trim().slice(0,30)};
+  const w = writtenNum(t), tag = t.match(LABEL_RE);
+  if(!w && !tag && !/사진|📷/.test(t)) return {num:"", name:""};
+  return {num: w ? w.num : "", name: (tag ? tag[1]||"" : w ? w.rest : t.replace("📷","")).trim().slice(0,30)};
 }
 // 슬라이드 그림에서 사진 자리 어림잡기 (틀릴 수 있음: 교사가 빼고 그려서 고치는 것을 전제로 함). 돌려주는 값은 0~1 비율.
 // 320px로 줄인 뒤 배경색이 아닌 점끼리 이은 덩어리를 봄. 덩어리 색이 40가지 이상 = 사진(글자는 글자색·바탕색과 그 사이 색뿐).
@@ -1015,11 +1012,35 @@ async function preparePhoto(file){
 
 /* ---------- 저장 ---------- */
 function cropRect(slot){
-  const ph = slot.photo, boxAR = slot.abs.cx/slot.abs.cy, imgAR = ph.w/ph.h; // 비율은 슬라이드에 보이는 크기로(늘린 그룹 안에서도 안 찌그러지게)
+  const ph = slot.photo, imgAR = ph.w/ph.h, boxAR = slot.noSize ? imgAR : slot.abs.cx/slot.abs.cy; // 비율은 슬라이드에 보이는 크기로(늘린 그룹 안에서도 안 찌그러지게)
   const cutX = 1 - Math.min(1, boxAR/imgAR)/slot.zoom, cutY = 1 - Math.min(1, imgAR/boxAR)/slot.zoom; // 안 보이는 비율
   const l = cutX*slot.px/100, r = cutX-l, tp = cutY*slot.py/100, b = cutY-tp;
   const f = v => Math.round(v*100000);
   return {l:f(l), t:f(tp), r:f(r), b:f(b)};
+}
+// 화면에 보이는 부분만 남긴 사진. 가린 부분(옆에 있던 다른 아이 등)이 저장한 파일에 남지 않게 함
+async function visibleBlob(slot){
+  const {w,h,blob} = slot.photo, c = cropRect(slot), v = n=>n/100000; if(slot.mode==="fit" || !(c.l||c.t||c.r||c.b)) return blob;
+  const cw = w*(1-v(c.l)-v(c.r)), ch = h*(1-v(c.t)-v(c.b)), b = await createImageBitmap(blob), cv = document.createElement("canvas");
+  cv.width = Math.max(1,Math.round(cw)); cv.height = Math.max(1,Math.round(ch));
+  cv.getContext("2d").drawImage(b, w*v(c.l), h*v(c.t), cw, ch, 0, 0, cv.width, cv.height); b.close();
+  return new Promise(r=>cv.toBlob(r, blob.type, 0.92));
+}
+// 통그림 슬라이드(sh)의 그림에서 새 사진에 덮이는 곳(boxes, 슬라이드 좌표)을 지운 그림. a = 그림이 놓인 자리. 나중에 사진을 옮겨도 덜 띄게 바로 옆 색으로 칠함
+// shortcut: 돌리거나 뒤집은 그림과 브라우저가 못 여는 그림(EMF 등)은 그대로 둠, 그런 통그림 PPT 제보가 오면 추가
+async function wipeUnder(sh, a, blob, boxes, type){
+  const xf = kid(kid(sh,NS.p,"spPr"),NS.a,"xfrm"); if(xf && ["rot","flipH","flipV"].some(k=>+xf.getAttribute(k) || xf.getAttribute(k)==="true")) return null;
+  const b = await createImageBitmap(blob, {imageOrientation:"none"}).catch(()=>null); if(!b) return null;
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = b.width; cv.height = b.height; g.drawImage(b, 0, 0); b.close();
+  // 슬라이드 좌표 → 그림의 점: 파워포인트에서 자른 만큼(srcRect)과 틀보다 크게·작게 채운 만큼(fillRect)을 셈
+  const cut = (tag,k)=> +(sh.getElementsByTagNameNS(NS.a,tag)[0]?.getAttribute(k)||0)/100000;
+  const axis = (px,at,len,s,e)=>{ const k = px*(1-cut("srcRect",s)-cut("srcRect",e))/(len*(1-cut("fillRect",s)-cut("fillRect",e))); return [k, px*cut("srcRect",s)-(at+len*cut("fillRect",s))*k]; };
+  const [kx,ox] = axis(cv.width,a.x,a.cx,"l","r"), [ky,oy] = axis(cv.height,a.y,a.cy,"t","b");
+  for(const q of boxes){
+    const x = q.x*kx+ox, y = q.y*ky+oy, [R,G,B,A] = g.getImageData(Math.max(0,x-3), Math.max(0,y-3), 1, 1).data;
+    g.clearRect(x, y, q.cx*kx, q.cy*ky); g.fillStyle = `rgba(${R},${G},${B},${A/255})`; g.fillRect(x, y, q.cx*kx, q.cy*ky);
+  }
+  return new Promise(r=>cv.toBlob(r, type, 0.95));
 }
 function fitBox(slot){
   const k = slot.photo.w/slot.photo.h/(slot.abs.cx/slot.abs.cy);
@@ -1027,6 +1048,7 @@ function fitBox(slot){
   return {x: slot.x + Math.round((slot.cx-cx)/2), y: slot.y + Math.round((slot.cy-cy)/2), cx, cy};
 }
 function tagText(slot){ return slot.name ? `[사진: ${slot.name}]` : "[사진]"; }
+const altText = slot => (slot.want ? `📷 ${slot.want} ` : "")+tagText(slot); // 그림 설명. 자리에 적혀 있던 번호도 남겨 다시 열어도 같은 번호로
 
 async function buildPptx(){
   const zip = await JSZip.loadAsync(state.buf);
@@ -1040,7 +1062,7 @@ async function buildPptx(){
 
   const byPath = {};
   for(const s of state.slots) (byPath[s.path] ||= []).push(s);
-  let placed = 0;
+  let placed = 0; const gone = new Set(); // gone = 파일에서 뺄 옛 사진
   for(const path in byPath){
     const slots = byPath[path].filter(s => s.ok || s.name!==s.label);
     if(!slots.length) continue;
@@ -1052,6 +1074,13 @@ async function buildPptx(){
     const relRoot = relsDoc.documentElement;
     const usedIds = new Set(Array.from(relRoot.getElementsByTagNameNS(NS.rel,"Relationship")).map(r=>r.getAttribute("Id")));
     let rn = 1; const newRid = ()=>{ let id; do{ id = "rIdLp"+(rn++); }while(usedIds.has(id)); usedIds.add(id); return id; };
+    const addImage = (ext, blob)=>{ // 그림을 파일에 넣고, 이 슬라이드에서 부를 이름(rId)을 돌려줌
+      ensureCT(ext, "image/"+ext);
+      const media = newMediaName(ext), rid = newRid(), rel = relsDoc.createElementNS(NS.rel,"Relationship");
+      zip.file(media, blob);
+      rel.setAttribute("Id",rid); rel.setAttribute("Type",IMG_REL); rel.setAttribute("Target","../media/"+media.split("/").pop());
+      relRoot.appendChild(rel); return rid;
+    };
     let nextId = 1 + Math.max(0, ...Array.from(doc.getElementsByTagNameNS(NS.p,"cNvPr")).map(c=>+c.getAttribute("id")||0));
     const spTree = doc.getElementsByTagNameNS(NS.p,"spTree")[0];
     for(const slot of slots){
@@ -1064,22 +1093,15 @@ async function buildPptx(){
         // 이름이 바뀐 자리와 이름표 없이 찾은 자리: 설명에 이름표를 남겨, 일부만 넣고 저장했다가 다시 열어도 같은 자리·같은 번호로 보이게
         if(slot.name!==slot.label || ["pic","auto","user"].includes(slot.kind)){
           const d = cNvPr.getAttribute("descr")||"", tag = tagText(slot);
-          cNvPr.setAttribute("descr", LABEL_RE.test(d) ? d.replace(LABEL_RE, ()=>tag) : (tag+" "+d).trim());
+          cNvPr.setAttribute("descr", LABEL_RE.test(d) ? d.replace(LABEL_RE, ()=>tag) : (altText(slot)+" "+d).trim());
           for(const t of el.getElementsByTagNameNS(NS.a,"t")){
             if(LABEL_RE.test(t.textContent)){ t.textContent = t.textContent.replace(LABEL_RE, ()=>tag); break; }
-            if(/^\s*📷/.test(t.textContent)){ t.textContent = "📷 "+tag; break; }
+            if(/^\s*📷/.test(t.textContent)){ t.textContent = slot.want ? altText(slot) : "📷 "+tag; break; }
           }
         }
         continue;
       }
-      const ph = slot.photo;
-      ensureCT(ph.ext, ph.ext==="png"?"image/png":"image/jpeg");
-      const media = newMediaName(ph.ext);
-      zip.file(media, ph.blob);
-      const rid = newRid();
-      const rel = relsDoc.createElementNS(NS.rel,"Relationship");
-      rel.setAttribute("Id",rid); rel.setAttribute("Type",IMG_REL); rel.setAttribute("Target","../media/"+media.split("/").pop());
-      relRoot.appendChild(rel);
+      const rid = addImage(slot.photo.ext, await visibleBlob(slot));
       const spPr = el ? kid(el, NS.p, "spPr") : null;
       const spid = isNew ? String(nextId++) : slot.spid;
       const geom = kid(spPr, NS.a, "prstGeom") || kid(spPr, NS.a, "custGeom"); // 캔바의 둥근 틀 등 모양 유지
@@ -1088,11 +1110,9 @@ async function buildPptx(){
       const link = kid(cNvPr, NS.a, "hlinkClick"); // 눌러서 이동하는 그림이면 링크 유지
       const lookXml = ["ln","effectLst","effectDag","scene3d","sp3d"].map(n=>kid(spPr, NS.a, n)).map(x=>x ? new XMLSerializer().serializeToString(x) : "").join(""); // 원래 틀의 테두리·그림자 유지(이 순서가 규격)
       const rot = slot.rot ? ` rot="${Math.round(slot.rot*60000)}"` : ""; // 뒤집기(flip)는 사진이 거울처럼 보여서 이어받지 않음
-      let box, src = "";
-      if(slot.mode==="fit"){ box = fitBox(slot); }
-      else { box = {x:slot.x,y:slot.y,cx:slot.cx,cy:slot.cy}; const c = cropRect(slot); src = `<a:srcRect l="${c.l}" t="${c.t}" r="${c.r}" b="${c.b}"/>`; }
+      const box = slot.mode==="fit" ? fitBox(slot) : slot;
       const xml =
-`<p:pic xmlns:p="${NS.p}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><p:nvPicPr><p:cNvPr id="${spid}" name="사진 ${esc(slot.num)}" descr="${esc(tagText(slot))}">${link ? new XMLSerializer().serializeToString(link) : ""}</p:cNvPr><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr>${phEl ? new XMLSerializer().serializeToString(phEl) : ""}</p:nvPr></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/>${src}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm${rot}><a:off x="${Math.round(box.x)}" y="${Math.round(box.y)}"/><a:ext cx="${Math.round(box.cx)}" cy="${Math.round(box.cy)}"/></a:xfrm>${geomXml}${lookXml}</p:spPr></p:pic>`;
+`<p:pic xmlns:p="${NS.p}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><p:nvPicPr><p:cNvPr id="${spid}" name="사진 ${esc(slot.num)}" descr="${esc(altText(slot))}">${link ? new XMLSerializer().serializeToString(link) : ""}</p:cNvPr><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr>${phEl ? new XMLSerializer().serializeToString(phEl) : ""}</p:nvPr></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm${rot}><a:off x="${Math.round(box.x)}" y="${Math.round(box.y)}"/><a:ext cx="${Math.round(box.cx)}" cy="${Math.round(box.cy)}"/></a:xfrm>${geomXml}${lookXml}</p:spPr></p:pic>`;
       const picEl = doc.importNode(parseXml(xml).documentElement, true);
       if(isNew){ spTree.insertBefore(picEl, kid(spTree,NS.p,"extLst")); placed++; continue; } // extLst 뒤에 붙으면 파워포인트에서 안 보임
       el.parentNode.replaceChild(picEl, el);
@@ -1101,9 +1121,35 @@ async function buildPptx(){
       removeCompanions(doc, shapes, slot);
       placed++;
     }
+    // 슬라이드가 통째로 그림이면(글·도형이 따로 없음) 새로 만든 자리의 새 사진에 덮인 곳을 밑그림에서도 지움. 그림 속 옛 사진이 새 사진 밑에 남지 않게
+    const over = slots.filter(s=>s.kind==="new" && s.photo).map(s=>s.mode==="fit" ? fitBox(s) : s), draw = state.slides.find(s=>s.path===path).draw, full = a=>a.cx*a.cy >= 0.9*state.sldW*state.sldH;
+    if(over.length && draw.every(d=>d.pic && full(d.a))) for(const [k,a] of [...draw.map(d=>[d.k,d.a]), ...slots.filter(s=>s.kind==="pic" && !s.photo && full(s.abs)).map(s=>[s.elIdx,s.abs])]){
+      const blip = shapes[k].getElementsByTagNameNS(NS.a,"blip")[0], rel = blip && Array.from(relRoot.children).find(x=>x.getAttribute("Id")===blip.getAttributeNS(NS.r,"embed"));
+      const old = rel && zip.file(resolvePath(path, rel.getAttribute("Target"))), ext = old && /\.jpe?g$/i.test(old.name) ? "jpeg" : "png";
+      const blob = old && await wipeUnder(shapes[k], a, await old.async("blob"), over, "image/"+ext);
+      if(blob){ blip.setAttributeNS(NS.r, "r:embed", addImage(ext, blob)); kid(blip,NS.a,"extLst")?.remove(); } // extLst에는 지우기 전 그림(SVG·원본)이 또 있을 수 있음
+    }
+    // 이 슬라이드에서 더는 쓰지 않는 그림(바꾼 옛 사진) 연결을 지움
+    const live = new Set(Array.from(doc.getElementsByTagName("*")).flatMap(x=>Array.from(x.attributes)).filter(a=>a.namespaceURI===NS.r).map(a=>a.value));
+    for(const x of Array.from(relRoot.children)) if(/\/(image|hdphoto)$/.test(x.getAttribute("Type")) && !live.has(x.getAttribute("Id"))){
+      if(x.getAttribute("TargetMode")!=="External") gone.add(resolvePath(path, x.getAttribute("Target")));
+      x.remove();
+    }
     zip.file(path, serialize(doc));
     zip.file(relsPath, serialize(relsDoc));
   }
+  // 다른 슬라이드에서도 쓰는 사진은 남김
+  for(const n of Object.keys(zip.files)) if(gone.size && n.endsWith(".rels")){
+    const from = n.replace("_rels/","").slice(0,-5);
+    for(const x of Object.values(await readRels(zip, from))) if(x.mode!=="External") gone.delete(resolvePath(from, x.target));
+  }
+  // 탐색기에 보이는 첫 장 미리보기 그림에도 옛 사진이 있을 수 있어 뺌(파워포인트가 저장할 때 다시 만듦)
+  const root = zip.file("_rels/.rels") && parseXml(await zip.file("_rels/.rels").async("string"));
+  if(root){
+    for(const x of Array.from(root.documentElement.children)) if(/\/thumbnail$/.test(x.getAttribute("Type"))){ gone.add(resolvePath("", x.getAttribute("Target"))); x.remove(); }
+    zip.file("_rels/.rels", serialize(root));
+  }
+  for(const n of gone){ zip.remove(n); for(const x of Array.from(ctRoot.children)) if(x.getAttribute("PartName")==="/"+n) x.remove(); }
   zip.file("[Content_Types].xml", serialize(ctDoc));
   for(const n of Object.keys(zip.files)) if(zip.files[n].dir) delete zip.files[n];
   const mime = /\.ppsx$/i.test(state.name) ? "application/vnd.openxmlformats-officedocument.presentationml.slideshow"
@@ -1533,7 +1579,7 @@ const openPicker = ()=>{ $("pptInput").value=""; $("pptInput").click(); };
 $("pptDrop").onclick = openPicker;
 $("pptDrop").onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openPicker(); } };
 $("openOther").onclick = openPicker;
-$("pptInput").onchange = e=>{ if(e.target.files.length) openFiles(e.target.files); };
+$("pptInput").onchange = e=>{ if(e.target.files.length) openNew(e.target.files); };
 $("oneInput").onchange = async e=>{ const f=e.target.files[0]; if(f&&pendingSlot) await setPhoto(pendingSlot,f); pendingSlot=null; };
 $("bulkBtn").onclick = ()=>{ $("bulkInput").value=""; $("bulkInput").click(); };
 $("bulkInput").onchange = e=>placeFiles(Array.from(e.target.files));
@@ -1571,10 +1617,16 @@ $("listBtn").onclick = ()=>{
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/plain;charset=utf-8"}));
   a.download = state.name.replace(/\.[^.]+$/,"")+"_사진번호.txt"; document.body.appendChild(a); a.click(); a.remove();
 };
+// 저장하지 않은 사진이 있는지: 마지막으로 저장한 모습과 견줌
+let savedWork = "";
+const work = ()=> JSON.stringify([state.name, state.slots.filter(s=>s.photo).map(s=>[s.num, s.name, s.photo.sig, s.mode, s.px, s.py, s.zoom, s.abs])]);
+const unsaved = ()=> !!state && state.slots.some(s=>s.photo) && work()!==savedWork;
+const openNew = files=>{ if(!unsaved() || confirm("아직 저장하지 않은 사진이 있어요. 저장하지 않고 다른 파일을 열까요?")) openFiles(files); };
+window.addEventListener("beforeunload", e=>{ if(unsaved()){ e.preventDefault(); e.returnValue = true; } }); // returnValue는 예전 크롬·웨일용
 $("saveBtn").onclick = async ()=>{
   const btn=$("saveBtn"); btn.disabled=true; btn.textContent="저장하는 중…";
   try{
-    const r = await inTurn(()=> state.type==="html" ? buildHtml() : state.type==="img" ? buildImages() : buildPptx())();
+    const r = await inTurn(async ()=>{ const now = work(), out = await (state.type==="html" ? buildHtml() : state.type==="img" ? buildImages() : buildPptx()); savedWork = now; return out; })();
     const {blob, placed} = r;
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     if(r.name) a.download = r.name;
@@ -1591,7 +1643,7 @@ document.addEventListener("drop",e=>{e.preventDefault(); $("pptDrop").classList.
   const fs = Array.from(e.dataTransfer.files);
   if(!fs.length) return;
   // 처음 화면이거나 PPT·HTML을 놓으면 새로 열기, 작업 중에 사진을 놓으면 사진 넣기
-  if(!state || $("work").classList.contains("hidden") || fs.some(f=>/\.(pptx|pptm|ppsx|ppt|html?|pdf)$/i.test(f.name))) openFiles(fs); else placeFiles(fs);});
+  if(!state || $("work").classList.contains("hidden") || fs.some(f=>/\.(pptx|pptm|ppsx|ppt|html?|pdf)$/i.test(f.name))) openNew(fs); else placeFiles(fs);});
 </script>
 <!-- PDF 읽기: PDF.js v4.10.38 (Mozilla, Apache-2.0). 외부 연결 없이 쓰려고 통째로 넣음 -->
 <script type="module">
