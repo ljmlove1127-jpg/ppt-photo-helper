@@ -110,8 +110,8 @@ try{
   out=await (await buildHtml()).blob.text();
   ok(/<img id="B"[^>]*src="data:/.test(out) && /<img id="I" src="a.jpg"/.test(out),"설정을 바꿔도 사진은 처음 고른 자리(B)에");
   ok(!document.querySelector('[data-a="drop"]'),"HTML에서는 되살릴 수 없는 '자리 빼기'를 숨김");
-  // 7) PDF 안내
-  await openFiles([new File(["x"],"a.pdf")]); ok(/PDF는 아직/.test($("toast").textContent),"PDF는 안내만");
+  // 7) 깨진 PDF 안내 (여는 시험은 pdf-test.js)
+  await openFiles([new File(["x"],"a.pdf")]); ok(/PDF 파일은 열 수 없어요/.test($("toast").textContent),"깨진 PDF는 안내만");
 }catch(e){ O.push("ERR "+e.stack); }
 return O.join("\n");
 })()

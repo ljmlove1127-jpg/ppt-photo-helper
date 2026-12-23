@@ -16,6 +16,8 @@ const jp=[];for(let k=0;k<12;k++){const c=document.createElement("canvas");c.wid
 slides.push(["실제 사진 4장 한 줄(틈 30px)+제목+설명",g=>{g.fillStyle="#E9F3FB";g.fillRect(0,0,1600,900);g.fillStyle="#335";g.font="bold 60px sans-serif";g.fillText("우리들의 추억",80,100);
   for(let i=0;i<4;i++) g.drawImage(jp[4+i],80+i*370,220,340,420);g.font="30px sans-serif";g.fillText("봄에 친구들과 꽃을 보았어요",80,740);},4]);
 slides.push(["실제 사진 2장 + 큰 사진 1장",g=>{g.fillStyle="#FFF";g.fillRect(0,0,1600,900);g.drawImage(jp[8],60,60,700,780);g.drawImage(jp[9],820,60,700,370);g.drawImage(jp[10],820,470,700,370);},3]);
+slides.push(["크림색 바탕 위 연한 베이지 자리 2곳(안내 글)",g=>{g.fillStyle="#FFFBF0";g.fillRect(0,0,1600,900);g.textAlign="center";for(let i=0;i<2;i++){g.fillStyle="#F5F0E4";g.fillRect(100+i*750,250,650,450);g.fillStyle="#999";g.font="26px sans-serif";g.fillText("사진 9-"+(i+1),425+i*750,480);}g.textAlign="start";},2]);
+slides.push(["서서히 변하는 바탕(사진 없음)",g=>{const r=g.createLinearGradient(0,0,0,900);r.addColorStop(0,"#FFFBF0");r.addColorStop(1,"#F3ECE2");g.fillStyle=r;g.fillRect(0,0,1600,900);g.fillStyle="#333";g.font="bold 60px sans-serif";g.fillText("제목",80,120);},0]);
 const files=[];
 for(const [n,draw] of slides){const cv=document.createElement("canvas");cv.width=1600;cv.height=900;draw(cv.getContext("2d"));files.push(new File([await new Promise(r=>cv.toBlob(r,"image/png"))],files.length+1+"_"+n+".png",{type:"image/png"}));}
 await openFiles(files);
