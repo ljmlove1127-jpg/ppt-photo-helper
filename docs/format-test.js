@@ -86,7 +86,7 @@ try{
   // 6-2) 크기가 다른 그림 섞기: 정사각 사진을 정사각 자리에 '꽉 채우기'로 넣으면 다른 크기 그림에서도 정사각으로
   const tallImg=new File([await canvasBlob(900,1600,(g,w,h)=>{g.fillStyle="#c33";g.fillRect(0,0,w,h);})],"b2.png",{type:"image/png"});
   await openFiles([await slideImg("a1.png"),tallImg]);
-  state.overrides.news.push({key:"",num:"",slideNo:2,path:1,elIdx:null,spid:null,kind:"new",label:"",name:"",x:400,y:200,cx:400,cy:400,abs:{x:400,y:200,cx:400,cy:400},ok:true,inGroup:false,companions:[],existingUrl:null,photo:null,mode:"fill",pos:50,created:1});
+  state.overrides.news.push({key:"",num:"",slideNo:2,path:1,elIdx:null,spid:null,kind:"new",label:"",name:"",x:600,y:200,cx:400,cy:400,abs:{x:600,y:200,cx:400,cy:400},ok:true,inGroup:false,companions:[],existingUrl:null,photo:null,mode:"fill",pos:50,created:1});
   await reanalyze();
   const sq=new File([await canvasBlob(300,300,(g,w,h)=>{g.fillStyle="#00f";g.fillRect(0,0,w,h);},"image/jpeg")],"2-1.jpg",{type:"image/jpeg"});
   await placeFiles([sq]);
@@ -95,7 +95,7 @@ try{
   const d=gb.getImageData(0,0,bb.width,bb.height).data; let minX=1e9,maxX=-1,minY=1e9,maxY=-1;
   for(let y=0;y<bb.height;y+=2)for(let x=0;x<bb.width;x+=2){const i=(y*bb.width+x)*4; if(d[i+2]>200&&d[i]<60){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}}
   const rw=maxX-minX, rh=maxY-minY;
-  ok(rw>0 && Math.abs(rw/rh - (400*900/1600)/(400*1600/900)) < 0.05,"크기 다른 그림: 자리 비율대로 저장(사진 안 찌그러짐)",rw+"x"+rh);
+  ok(rw>0 && Math.abs(rw/rh - 1) < 0.02,"크기 다른 그림: 정사각 자리는 저장해도 정사각(미리보기와 같은 모양)",rw+"x"+rh);
   // 8) HTML 보안: 원래 그림 주소에 코드를 끼워 넣어도 실행되지 않음
   window.__x=0;
   const evil='<!DOCTYPE html><html><body><section><img src=\'data:image/png;base64,AAAA" onerror="window.__x=1\' width="300" height="200"></section></body></html>';
