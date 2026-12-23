@@ -27,4 +27,25 @@ $("autoBtn").click(); await new Promise(r=>setTimeout(r,2000)); const n1=state.s
 const z=new JSZip();z.file("ppt/presentation.xml",'<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst/><p:sldSz cx="12192000" cy="6858000"/></p:presentation>');
 await openFiles([new File([await z.generateAsync({type:"uint8array"})],"e.pptx")]); $("autoBtn").click(); await new Promise(r=>setTimeout(r,800));
 log(($("autoBoxes").checked&&$("incPics").checked?"OK  ":"XX  ")+"PPT에서는 두 설정을 켬");
+// 슬라이드를 통째로 그림으로 저장한 PPT
+const slot=(g,x,y,w,h)=>{g.fillStyle="#EBE4D6";g.beginPath();g.roundRect(x,y,w,h,20);g.fill();g.strokeStyle="#6F8480";g.lineWidth=3;g.setLineDash([8,4]);g.stroke();g.setLineDash([]);
+  g.fillStyle="#666056";g.textAlign="center";g.font="bold 26px sans-serif";g.fillText("사진 1",x+w/2,y+h/2-10);g.font="22px sans-serif";g.fillText("사진을 넣어 주세요",x+w/2,y+h/2+22);g.textAlign="left";};
+const base=g=>{g.fillStyle="#F5F0E8";g.fillRect(0,0,1600,900);g.fillStyle="#2B2A26";g.font="bold 60px sans-serif";g.fillText("그림자 인형극",80,130);};
+const cards=g=>{base(g);for(let i=0;i<3;i++){g.fillStyle="#DAE0CB";g.fillRect(80,220+i*150,420,120);g.fillStyle="#2B2A26";g.font="bold 34px sans-serif";g.fillText("사랑의 우체통",100,270+i*150);}g.fillStyle="#AC7A5C";g.beginPath();g.arc(900,450,150,0,7);g.fill();g.fillStyle="#fff";g.textAlign="center";g.fillText("겨울 놀이터",900,460);g.textAlign="left";};
+const slots4=g=>{base(g);for(let i=0;i<4;i++)slot(g,80+(i%2)*270,190+(i>>1)*330,245,300);g.fillStyle="#DAE0CB";g.fillRect(680,680,800,100);g.fillStyle="#2B2A26";g.font="bold 30px sans-serif";g.fillText("함께 자란 점: 역할을 나누고 이야기를 만들어 갔어요.",710,740);};
+const flatPpt=async(draws,descr="")=>{const z=new JSZip(),X='xmlns:a="'+NS.a+'" xmlns:r="'+NS.r+'" xmlns:p="'+NS.p+'"',R=b=>'<Relationships xmlns="'+NS.rel+'">'+b+'</Relationships>';
+  z.file("[Content_Types].xml",'<Types xmlns="'+NS.ct+'"><Default Extension="xml" ContentType="application/xml"/></Types>');
+  z.file("ppt/presentation.xml",'<p:presentation '+X+'><p:sldIdLst>'+draws.map((_,i)=>'<p:sldId id="'+(256+i)+'" r:id="r'+i+'"/>').join("")+'</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/></p:presentation>');
+  z.file("ppt/_rels/presentation.xml.rels",R(draws.map((_,i)=>'<Relationship Id="r'+i+'" Type="slide" Target="slides/s'+i+'.xml"/>').join("")));
+  for(const [i,d] of draws.entries()){const cv=document.createElement("canvas");cv.width=1600;cv.height=900;d(cv.getContext("2d"));z.file("ppt/media/"+i+".jpeg",await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9)));
+    z.file("ppt/slides/_rels/s"+i+".xml.rels",R('<Relationship Id="i" Type="'+IMG_REL+'" Target="../media/'+i+'.jpeg"/>'));
+    z.file("ppt/slides/s"+i+".xml",'<p:sld '+X+'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:pic><p:nvPicPr><p:cNvPr id="2" name="Slide" descr="'+descr+'"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="i"/></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="12192000" cy="6858000"/></a:xfrm></p:spPr></p:pic></p:spTree></p:cSld></p:sld>');}
+  return new File([await z.generateAsync({type:"uint8array"})],"flat.pptx");};
+const counts=()=>state.slides.map(s=>s.slots.length).join();
+const check=(n,exp)=>log((counts()===exp?"OK  ":"XX  ")+n+": 기대 "+exp+" / 찾음 "+counts());
+await openFiles([await flatPpt([cards,slots4])]); check("통그림 PPT: 글 카드 0곳, 점선 빈 자리 4곳","0,4");
+$("autoBtn").click(); await new Promise(r=>setTimeout(r,1500)); check("통그림 PPT에서 단추를 또 눌러도 그대로","0,4");
+await openFiles([await flatPpt([slots4],"[사진: 이글루]")]); check("그림 설명에 이름표가 든 통그림 PPT","4");
+const album=k=>g=>g.drawImage(jp[k],0,0,1600,900);
+await openFiles([await flatPpt([album(0),album(1)])]); check("꽉 찬 진짜 사진 PPT는 원래대로 한 장이 한 자리","1,1");
 }catch(e){log("ERR "+e.stack)} return O.join("\n");})()

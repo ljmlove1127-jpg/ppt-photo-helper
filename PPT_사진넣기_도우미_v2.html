@@ -228,7 +228,7 @@ dialog.zoom .map.edit{cursor:default}
   <details><summary>어떤 곳을 사진 자리로 알아보나요?</summary>
     <p>파워포인트의 그림 개체 틀(빈 칸 가운데 그림 아이콘이 있는 곳), 그리고 도형 안에 <code>[사진: 시장]</code>처럼 적어 둔 곳이에요. <code>📷</code>로 시작하는 글도 알아봐요. '이미 들어 있는 사진도 바꿀 자리로 보기'를 켜면 지금 들어 있는 사진도 바꿀 수 있어요. 아주 작은 아이콘은 빼요.</p></details>
   <details><summary>사진 자리를 못 찾았어요</summary>
-    <p>이름표가 없는 PPT라면 '이름표 없는 빈 네모 상자도 사진 자리로 찾기'를 켜세요. 다른 도형을 품지 않은 빈 네모 상자를 사진 자리로 찾아요. 자리를 하나도 못 찾으면 이 기능과 '이미 들어 있는 사진도 바꿀 자리로 보기'가 함께 저절로 켜져서, 카드 위에 얹힌 사진도 자리로 찾아요. 그래도 빠진 곳이 있으면 슬라이드 미리보기를 눌러 큰 화면에서 상자를 누르세요. 누른 상자가 사진 자리가 되고, 사진 자리를 다시 누르면 빠져요.</p></details>
+    <p>이름표가 없는 PPT라면 '이름표 없는 빈 네모 상자도 사진 자리로 찾기'를 켜세요. 다른 도형을 품지 않은 빈 네모 상자를 사진 자리로 찾아요. 자리를 하나도 못 찾으면 이 기능과 '이미 들어 있는 사진도 바꿀 자리로 보기'가 함께 저절로 켜져서, 카드 위에 얹힌 사진도 자리로 찾아요. 슬라이드가 통째로 그림으로 저장된 PPT는 그림 안에서 사진 자리를 어림잡아 찾아요. 그래도 빠진 곳이 있으면 슬라이드 미리보기를 눌러 큰 화면에서 상자를 누르세요. 누른 상자가 사진 자리가 되고, 사진 자리를 다시 누르면 빠져요.</p></details>
   <details><summary>사진 자리를 더 만들고 싶어요</summary>
     <p>슬라이드 미리보기를 누르고 '새 자리 그리기'를 고른 뒤, 사진이 들어갈 곳을 끌어서 네모를 그리세요. 한 번만 누르면 기본 크기로 생겨요. 새 자리는 그 슬라이드의 마지막 번호 다음 번호(예: 3-2 다음 3-3)를 받아서, 이미 붙인 사진 파일 번호가 바뀌지 않아요. 사진 자리가 없는 슬라이드는 아래쪽 '사진 자리가 없는 슬라이드'에 모여 있어요. 새 자리에 사진을 넣지 않으면 저장할 때 아무것도 더해지지 않아요.</p></details>
   <details><summary>번호는 어떤 순서로 붙나요?</summary>
@@ -770,7 +770,9 @@ function analyzeImages(pages, opts){
 // 슬라이드 그림에서 사진 자리 어림잡기 (틀릴 수 있음: 교사가 빼고 그려서 고치는 것을 전제로 함). 돌려주는 값은 0~1 비율.
 // 320px로 줄인 뒤 배경색이 아닌 점끼리 이은 덩어리를 봄. 덩어리 색이 40가지 이상 = 사진(글자는 글자색·바탕색과 그 사이 색뿐).
 // 덩어리 테두리가 한 가지 색이면 카드·액자로 보고 그 안을 그 색을 바탕으로 다시 살핌. 안이 비고 한 색으로 꽉 찬 네모 = 빈 사진 자리.
-async function detectImageSlots(file){
+// 가운데에만 짧은 안내 글이 있는 네모("사진 1 / 사진을 넣어 주세요", 점선 테두리 포함)도 빈 사진 자리.
+// flatOnly: 가장자리가 한 색이 아니면 슬라이드가 아니라 진짜 사진으로 보고 null
+async function detectImageSlots(file, flatOnly){
   const b0 = await createImageBitmap(file), W = 320, H = Math.max(8, Math.round(W*b0.height/b0.width)); b0.close();
   const bmp = await createImageBitmap(file, {resizeWidth:W, resizeHeight:H, resizeQuality:"medium"});
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"); g.drawImage(bmp,0,0); bmp.close();
@@ -779,6 +781,15 @@ async function detectImageSlots(file){
   const most = (x0,y0,x1,y1, ring)=>{ const m = new Map(); let n = 0;
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ if(ring && y>y0 && y<y1 && x>x0 && x<x1) continue; const c = q[y*W+x]; m.set(c,(m.get(c)||0)+1); n++; }
     const [c,k] = [...m].sort((a,b)=>b[1]-a[1])[0]; return {c, share:k/n}; };
+  if(flatOnly && most(0,0,W-1,H-1,true).share < 0.8) return null;
+  const hinted = (x0,y0,x1,y1,bg)=>{ // 테두리 두께만큼 안쪽에서, 바탕이 아닌 점이 가운데에 작게 모여 있는지
+    const w = x1-x0+1, h = y1-y0+1, m = 3; if(w*h < 0.03*W*H || w < 20 || h < 20) return false;
+    const {c, share} = most(x0,y0,x1,y1,false); if(c===bg || share < 0.8) return false;
+    let l=x1, r=x0, t=y1, b=y0;
+    for(let y=y0+m;y<=y1-m;y++) for(let x=x0+m;x<=x1-m;x++) if(q[y*W+x]!==c){ l=Math.min(l,x); r=Math.max(r,x); t=Math.min(t,y); b=Math.max(b,y); }
+    if(r < l) return true;
+    return (r-l+1)*(b-t+1) <= 0.25*w*h && Math.abs((l+r)-(x0+x1)) <= 0.12*w && Math.abs((t+b)-(y0+y1)) <= 0.16*h;
+  };
   const out = [], seen = new Uint8Array(W*H);
   (function scan(x0,y0,x1,y1, bg, depth){
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
@@ -795,10 +806,10 @@ async function detectImageSlots(file){
         scan(bx0+1, by0+1, bx1-1, by1-1, ring.c, depth+1);
         for(let yy=by0;yy<=by1;yy++) for(let xx=bx0;xx<=bx1;xx++) seen[yy*W+xx] = 1; // 안쪽은 다 살핌 (같은 상자를 다시 세지 않게)
         if(out.length > before) continue;
-        if(most(bx0,by0,bx1,by1,false).share >= 0.97 && ring.c!==bg) out.push({x:bx0,y:by0,w:bw,h:bh}); // 안이 빈 단색 네모 = 빈 사진 자리
+        if((most(bx0,by0,bx1,by1,false).share >= 0.97 && ring.c!==bg) || hinted(bx0,by0,bx1,by1,bg)) out.push({x:bx0,y:by0,w:bw,h:bh}); // 안이 빈 단색 네모 = 빈 사진 자리
         continue;
       }
-      if(cols.size >= 40) out.push({x:bx0,y:by0,w:bw,h:bh});
+      if(cols.size >= 40 || hinted(bx0,by0,bx1,by1,bg)) out.push({x:bx0,y:by0,w:bw,h:bh});
     }
   })(0,0,W-1,H-1, most(0,0,W-1,H-1,false).c, 0);
   // 한 사진 안의 흰 곳(바탕색) 때문에 조각나면 붙어 있는 조각끼리 합치기 (사진 사이 틈은 보통 3점 넘게 벌어짐)
@@ -811,6 +822,27 @@ async function detectImageSlots(file){
     .filter(b=>{ const area = b.cx*b.cy, r = (b.cx*W)/(b.cy*H); return area >= 0.015 && area <= 0.8 && r >= 0.2 && r <= 5; })
     .sort((a,b)=> Math.abs(a.y-b.y) < 0.05 ? a.x-b.x : a.y-b.y);
 }
+// 슬라이드를 통째로 그림으로 저장한 PPT: 꽉 찬 그림 한 장뿐인 슬라이드는 그림 안에서 자리를 찾음. 찾은 자리 수를 돌려줌
+async function findSlotsInFlatSlides(){
+  const flat = []; let n = 0, t = Date.now();
+  for(const sl of state.slides){
+    const s = sl.slots[0];
+    if(sl.slots.length!==1 || sl.draw.length || !s.existingUrl || s.photo || s.abs.cx*s.abs.cy < 0.9*state.sldW*state.sldH) continue;
+    const im = new Image(); im.src = s.existingUrl;
+    const found = await im.decode().then(()=>detectImageSlots(im, true)).catch(()=>null); // 못 여는 그림은 원래대로 둠
+    if(!found) continue;
+    flat.push(sl.no+":"+s.elIdx);
+    for(const b of found){
+      const [X,Y,CX,CY] = [s.abs.x+b.x*s.abs.cx, s.abs.y+b.y*s.abs.cy, b.cx*s.abs.cx, b.cy*s.abs.cy].map(Math.round);
+      state.overrides.news.push(newSlot(sl, X, Y, CX, CY, t++)); n++;
+    }
+  }
+  if(!n) return 0;
+  for(const k of flat){ state.overrides.add.delete(k); state.overrides.drop.add(k); } // 슬라이드 그림 자체는 바탕
+  await load(state.file, state.buf);
+  return n;
+}
+const flatNote = n => `슬라이드가 그림으로 저장된 PPT라서, 그림 안에서 사진 자리 ${n}곳을 어림잡아 찾았어요. 틀린 자리는 '자리 빼기'로 빼고, 빠진 곳은 미리보기를 눌러 그려 주세요.`;
 async function loadPages(files){
   const pages = [];
   for(const file of sortByName(files)){
@@ -1305,10 +1337,13 @@ async function afterLoad(announce){
   if(!state.slots.length && !($("autoBoxes").checked && $("incPics").checked)){
     $("autoBoxes").checked = true; $("incPics").checked = true;
     await load(state.file, state.buf);
+    const n = await findSlotsInFlatSlides(); if(n){ render(); toast(flatNote(n), 8000); return; }
     if(state.slots.length){ render(); toast(`이름표가 붙은 사진 자리가 없어서, 들어 있는 사진과 빈 네모 상자 ${state.slots.length}곳을 사진 자리로 찾았어요.${decorNote()} 아닌 곳은 슬라이드 미리보기를 눌러 빼 주세요.`, 8000); return; }
   }
+  const n = await findSlotsInFlatSlides(); // 그림 설명에 [사진: ]이 든 통그림 슬라이드
   render();
-  if(!state.slots.length) toast("사진 자리를 찾지 못했어요. 아래 슬라이드 미리보기를 눌러 상자를 고르거나, '새 자리 그리기'로 자리를 만들어 주세요.", 8000);
+  if(n) toast(flatNote(n), 8000);
+  else if(!state.slots.length) toast("사진 자리를 찾지 못했어요. 아래 슬라이드 미리보기를 눌러 상자를 고르거나, '새 자리 그리기'로 자리를 만들어 주세요.", 8000);
   else if(announce) toast(`사진 자리 ${state.slots.length}곳을 찾았어요.${decorNote()}`, state.decorSkipped ? 7000 : 2800);
 }
 
@@ -1328,7 +1363,9 @@ $("autoBtn").onclick = async ()=>{
   if(!state) return;
   if(state.type!=="img"){
     if(state.type==="pptx") $("autoBoxes").checked = true;
-    $("incPics").checked = true; await load(state.file, state.buf); render();
+    $("incPics").checked = true; await load(state.file, state.buf);
+    const n = state.type==="pptx" ? await findSlotsInFlatSlides() : 0; render();
+    if(n){ toast(flatNote(n), 8000); return; }
     toast(`들어 있는 사진${state.type==="pptx"?"과 빈 네모 상자":""}까지 찾았어요. 사진 자리는 ${state.slots.length}곳이에요.${state.type==="pptx"?decorNote():" HTML은 앱이 못 찾은 자리를 손으로 더할 수 없어요."}`, 7000);
     return;
   }
