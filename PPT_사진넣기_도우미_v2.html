@@ -50,6 +50,13 @@ button{font:inherit;color:inherit}
 .hero h1{margin:0 0 10px;font-size:clamp(26px,3.4vw,38px);line-height:1.25;letter-spacing:-0.03em;font-weight:800}
 .hero p{margin:0;color:var(--mute);font-size:16px}
 .hero .formats{margin-top:14px;font-size:13px}
+.ask{margin-top:18px;border:1px solid var(--edge);border-radius:12px;background:var(--mount);padding:16px 20px}
+.ask-in{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.ask h2{margin:0;font-size:17px}
+.hero .ask p{margin-top:4px;font-size:14px}
+.ask code{font-family:var(--num);background:#fff;border:1px solid var(--edge);padding:1px 6px;border-radius:4px;color:var(--ink);white-space:nowrap}
+.ask summary{cursor:pointer;margin-top:10px;font-size:14px;color:var(--mute)}
+.ask pre{margin:10px 0 0;padding:14px 16px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 var(--text);background:#fff;border:1px solid var(--edge);border-radius:8px}
 .how{max-width:1240px;margin:28px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 .how div{border-top:2px solid var(--ink);padding-top:12px}
 .hero .owner{max-width:1240px;margin:28px auto 0;font-size:13px;color:#6B7680}
@@ -179,6 +186,7 @@ dialog.zoom .map.edit{cursor:default}
   .sheet{grid-template-columns:1fr;gap:14px}
   .side{position:static}
   .how{grid-template-columns:1fr;gap:16px}
+  .ask-in{flex-direction:column;align-items:stretch;gap:12px}
   .ghosts{grid-template-columns:repeat(2,1fr)}
   .file b{max-width:60vw}
 }
@@ -199,6 +207,41 @@ dialog.zoom .map.edit{cursor:default}
       <p>사진 자리를 찾아 슬라이드와 위치 순서대로 번호를 붙여요.<br>사진 폴더를 고르면 번호에 맞춰 알아서 들어가요.</p>
       <p class="formats">.pptx, .pptm, .ppsx, .html, .pdf 파일과 슬라이드 그림(PNG·JPG, 여러 장 가능)을 열 수 있어요. 눌러서 골라도 돼요.</p>
     </div>
+  </div>
+  <div class="ask">
+    <div class="ask-in">
+      <div><h2>AI로 슬라이드를 만드나요?</h2>
+      <p>AI에게 부탁하는 글 아래에 이 프롬프트를 붙여 넣으세요. 사진 자리마다 <code>📷 2-1 [사진: 이글루]</code>처럼 번호와 이름이 적혀, 여기서 그대로 알아봐요.</p></div>
+      <button class="btn solid" id="askCopy">프롬프트 복사</button>
+    </div>
+    <details><summary>프롬프트 보기</summary><pre id="askText" tabindex="0">사진 자리 규칙
+사진은 내가 나중에 프로그램으로 넣을 거야. 너는 사진을 찾거나 그려 넣지 말고, 사진이 들어갈 빈 상자와 이름표만 만들어 줘. 프로그램이 이름표 글자를 그대로 읽으니까 모양을 바꾸면 안 돼.
+
+이름표 모양: 📷 슬라이드번호-순서 [사진: 사진 이름]
+예: 📷 2-1 [사진: 이글루] → 2번째 슬라이드의 첫 번째 사진 자리
+
+1. 사진 한 장마다 네모 상자 하나를 만들고, 그 상자 안에 이름표 하나만 적어. 설명 글은 상자 밖에 둬.
+2. 슬라이드번호는 그 슬라이드가 파일에서 실제로 몇 번째 장인지야. 표지가 1이고, 사진이 없는 장도 빼지 말고 세.
+3. 순서는 슬라이드마다 1부터 다시 시작해. 윗줄부터, 같은 줄에서는 왼쪽부터 1, 2, 3으로 붙여.
+4. 번호는 2-1처럼 숫자와 키보드의 보통 하이픈(-)으로만 적어. 02-1, 2.1, 2–1, 사진1처럼 적으면 안 돼.
+5. 사진 이름은 무엇이 찍힌 사진인지 2~10자로 적어. 파일 전체에서 같은 이름을 두 번 쓰지 말고, 사람 이름은 쓰지 마.
+6. 이름표는 사진 상자 안에만 적어. 제목, 본문, 목록에는 적지 마. 꾸미는 그림이나 아이콘은 사진 자리로 세지 마.
+7. 상자는 사진이 들어갈 크기로 만들어. 옅은 회색 한 가지 색으로 채우고, 테두리와 그림자는 넣지 마. 이름표는 상자 가운데에 작은 글씨로 적어.
+8. 상자끼리 붙이지 마. 상자와 상자 사이는 슬라이드 너비의 3% 이상 띄워.
+
+파일 종류에 따라
+- PPT(구글 슬라이드 포함): 사각형 도형 하나에 이름표를 바로 입력해. 글 상자를 따로 겹치지 말고, 표나 그림 안에 넣지 마.
+- HTML: 슬라이드마다 &lt;section&gt; 태그를 하나씩 쓰고, 모든 내용을 HTML 태그로 직접 적어. 자바스크립트나 React로 그리면 프로그램이 읽지 못해. 사진 상자는 아래처럼 태그 하나에 적고, 너비와 높이는 px로 적어.
+  &lt;p class="slot" style="width:480px;height:360px"&gt;📷 2-1 [사진: 이글루]&lt;/p&gt;
+- 코드로 파일을 만들 때는 번호를 손으로 적지 말고, 지금이 몇 번째 슬라이드인지 세어서 붙이게 해.
+
+예: 1장 표지, 2장 사진 두 개, 3장 글만, 4장 사진 한 개라면 이름표는 이렇게 세 개야.
+📷 2-1 [사진: 이글루]
+📷 2-2 [사진: 눈사람]
+📷 4-1 [사진: 썰매]
+
+다 만들면 1장부터 다시 세어서 번호가 맞는지 확인하고, 틀린 것은 고친 뒤에 답해 줘. 나중에 슬라이드를 넣거나 빼거나 순서를 바꿀 때도 번호를 모두 다시 붙여.
+마지막으로 파일 안이 아니라 답변에 표를 적어 줘: 번호 | 사진 이름 | 사진 파일 이름(예: 2-1.jpg)</pre></details>
   </div>
   <div class="how">
     <div><b>1</b><p>PPT·HTML을 열면 사진 자리마다 <code>2-1</code>처럼 번호가 붙어요(2번 슬라이드의 왼쪽 위 첫 자리가 2-1). 못 찾은 곳이 있거나 PDF·슬라이드 그림(PNG·JPG)이면 '사진 자리 자동으로 찾기'를 누르세요. 틀린 자리는 빼고, 빠진 곳은 미리보기에서 그려서 고쳐요.</p></div>
@@ -289,10 +332,13 @@ const MAX_SIDE = 2000;
 // 상자 위에 따로 얹힌 안내 글 ("사진 자리", "사진", "📷" 등)
 const HINT_RE = /^\s*(📷\s*)?(사진|이미지|그림|photo|image|picture)\s*(자리|넣기|넣는\s*곳|들어갈\s*곳|칸|영역|placeholder)?\s*(\(.*\))?\s*$/i;
 const NUMTAG_RE = /^\s*\d{1,3}\s*[-–]\s*\d{1,2}\s*$/;
-// 글 맨 앞에 적힌 자리 번호("📷 2-1 [사진: 이글루]", "사진 9-1 우리 반"). "3-4세 놀이"처럼 번호가 아닌 것은 뺌
+// AI가 쓴 이름표는 눈에는 같아도 글자가 다를 때가 있음(숨은 글자, 여러 가지 줄표, 전각 괄호, 다른 사진 이모지, "[사진 2-1: 이름]"). 앱이 읽는 모양으로 맞춤
+const tidy = t => t.replace(/[\u200B\u2060\uFE0E\uFE0F]/g,"").replace(/［/g,"[").replace(/］/g,"]").replace(/(\d)\s*[\u2010-\u2015\u2212\uFF0D]\s*(?=\d)/g,"$1-")
+  .replace(/\[\s*사진\s*(\d{1,3}\s*-\s*\d{1,2})\s*(?=[:：\]])/,"$1 [사진").replace(/(?:📸|🖼)(?=\s*\d{1,3}\s*-\s*\d{1,2}\s*\[\s*사진)/u,"📷");
+// 적힌 자리 번호: [사진…] 바로 앞("📷 2-1 [사진: 이글루]")이나 글 맨 앞("사진 9-1 우리 반"). "3-4세 놀이"처럼 번호가 아닌 것은 뺌
 function writtenNum(t){
-  const m = t.match(/^(?:📷\s*사진|📷|사진)\s*(\d{1,3})\s*[-–]\s*(\d{1,2})(?!\d)/) || t.match(/^(\d{1,3})\s*[-–]\s*(\d{1,2})(?=\s|\[|$)/);
-  return m && {num:(+m[1])+"-"+(+m[2]), rest:t.slice(m[0].length).trim()};
+  const m = t.match(/(?:^|[^\d-])(\d{1,3})\s*-\s*(\d{1,2})[^\p{L}\p{N}\[]*(?=\[\s*사진)/u) || t.match(/^(?:📷\s*사진|📷|사진)\s*(\d{1,3})\s*[-–]\s*(\d{1,2})(?!\d)/) || t.match(/^(\d{1,3})\s*[-–]\s*(\d{1,2})(?=\s|\[|$)/);
+  return m && {num:(+m[1])+"-"+(+m[2]), rest:t.slice(m.index+m[0].length).trim()};
 }
 const PPT_RE = /\.(pptx|pptm|ppsx)$/i;
 const PDF_RE = /\.pdf$/i;
@@ -345,7 +391,7 @@ function xfrmOf(el){
     chOff:kid(x,NS.a,"chOff"),chExt:kid(x,NS.a,"chExt")};
 }
 // 도형 안의 글. 줄이 바뀌는 곳은 한 칸 띄움
-const textOf = sh => Array.from(sh.getElementsByTagNameNS(NS.a,"*")).map(n=>n.localName==="t" ? n.textContent : /^(p|br)$/.test(n.localName) ? " " : "").join("").replace(/\s+/g," ").trim();
+const textOf = sh => tidy(Array.from(sh.getElementsByTagNameNS(NS.a,"*")).map(n=>n.localName==="t" ? n.textContent : /^(p|br)$/.test(n.localName) ? " " : "").join("")).replace(/\s+/g," ").trim();
 // 90·180도씩 돌린 자리(파워포인트가 휴대폰 사진을 넣는 방식)는 눈에 보이는 모양으로 세움. 남는 rot은 살짝 기울인 각도뿐
 function upright(r){
   const q = Math.round(r.rot/90), rot = r.rot-q*90;
@@ -631,7 +677,7 @@ async function analyze(buf, includePics, opts){
       const text = textOf(sh);
       const ph = sh.getElementsByTagNameNS(NS.p,"ph")[0];
       if(isTitle(sh) && text && !slide.title) slide.title = text;
-      const name = cNvPr.getAttribute("name")||"", descr = cNvPr.getAttribute("descr")||"";
+      const name = cNvPr.getAttribute("name")||"", descr = tidy(cNvPr.getAttribute("descr")||"");
       // 사진 자리인지, 이름은 무엇인지
       let kind = null, label = "";
       for(const s of [descr, text, name]){ const m = s.match(LABEL_RE); if(m){ kind="label"; label=(m[1]||"").trim(); break; } }
@@ -719,7 +765,7 @@ function orderSlots(slide){
 
 /* ---------- HTML 슬라이드 읽기 (화면에 그리지 않고 글만 읽음: 스크립트 실행 없음) ---------- */
 const HTML_RE = /\.html?$/i;
-const isLabelText = t => LABEL_RE.test(t) || /^\s*📷/.test(t);
+const isLabelText = t => /사진|📷/.test(t) && (LABEL_RE.test(t = tidy(t)) || /^\s*📷/.test(t));
 function htmlSlides(doc){
   const leaf = els => els.filter(e=>!els.some(o=>o!==e && e.contains(o)));
   let s = leaf(Array.from(doc.body.querySelectorAll("section")));
@@ -758,13 +804,12 @@ function analyzeHtml(text, includePics, opts){
     const h = sec.querySelector("h1,h2,h3"); slide.title = h ? h.textContent.trim().slice(0,60) : "";
     htmlCandidates(sec).forEach((c, k)=>{
       const okey = slide.no+":"+k; if(opts.drop.has(okey) || (c.kind==="pic" && !inc && !opts.keep.has(okey))) return;
-      const t = c.el.textContent.trim(), m = t.match(LABEL_RE);
-      let label = m ? (m[1]||"").trim() : (c.kind==="label" ? t.replace(/^\s*📷\s*/,"").replace(/^\d{1,3}\s*-\s*\d{1,2}\s*/,"").trim() : (c.el.getAttribute("alt")||""));
+      const t = tidy(c.el.textContent.trim()), m = t.match(LABEL_RE), nm = writtenNum(t);
+      let label = m ? (m[1]||"").trim() : (c.kind==="label" ? (nm?.rest ?? t).replace(/^\s*📷\s*/,"").trim() : (c.el.getAttribute("alt")||""));
       if(label==="사진") label = "";
-      const nm = t.split("[")[0].match(/(\d{1,3})\s*-\s*(\d{1,2})/);
       const cw = cssPx(c.el,"width"), ch = cssPx(c.el,"height"), w = cw||400, hh = ch||300;
       const src = c.el.tagName==="IMG" ? c.el.getAttribute("src")||"" : "";
-      slide.slots.push({key:"", num: nm ? (+nm[1])+"-"+(+nm[2]) : "", slideNo:slide.no, path:i, elIdx:k, spid:null, kind:c.kind,
+      slide.slots.push({key:"", num: nm ? nm.num : "", slideNo:slide.no, path:i, elIdx:k, spid:null, kind:c.kind,
         label, name:label, x:0, y:0, cx:w, cy:hh, abs:{x:0,y:k,cx:w,cy:hh}, noSize:!(cw&&ch), ok:true, inGroup:false, companions:[],
         existingUrl: /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(src) ? src : null, lost: lostText(t), photo:null, mode:"fill", px:50, py:50, zoom:1, _el:c.el});
     });
@@ -825,7 +870,7 @@ function analyzeImages(pages, opts){
 }
 // PDF 자리(0~1 비율) 안의 글에서 번호와 이름 읽기. 글이 한 글자씩 쪼개진 PDF가 많아 이어 붙인 뒤 봄
 function pdfLabel(page, x, y, cx, cy){
-  const t = (page.texts||[]).filter(i=>i.x>=x && i.x<=x+cx && i.y>=y && i.y<=y+cy).map(i=>i.s).join("").normalize("NFC").replace(/\s+/g," ").trim();
+  const t = tidy((page.texts||[]).filter(i=>i.x>=x && i.x<=x+cx && i.y>=y && i.y<=y+cy).map(i=>i.s).join("").normalize("NFC")).replace(/\s+/g," ").trim();
   const w = writtenNum(t), tag = t.match(LABEL_RE);
   if(!w && !tag && !/사진|📷/.test(t)) return {num:"", name:""};
   return {num: w ? w.num : "", name: (tag ? tag[1]||"" : w ? w.rest : t.replace("📷","")).trim().slice(0,30)};
@@ -1197,7 +1242,7 @@ const placeFiles = inTurn(async files=>{
   const have = new Set(state.slots.map(s=>s.photo?.sig)); let same = 0;
   const put = (s,f,how)=>{ taken.add(s); if(s.photo?.sig===sigOf(f)) same++; else plan.push([s,f,how]); }; // 같은 폴더를 다시 골라도 맞춰 둔 크기·위치 그대로
   for(const f of imgs){
-    const base = f.name.normalize("NFC").replace(/\.[^.]+$/,"");
+    const base = tidy(f.name.normalize("NFC")).replace(/\.[^.]+$/,"");
     const m = base.match(/^\s*(?:📷\s*)?(?:사진\s*)?0*(\d{1,3})\s*[-–_.~]\s*0*(\d{1,2})(?!\d)/); // 자리에 적힌 대로 '사진 2-1.jpg'라고 붙인 파일도
     if(m){
       const s = byNum[(+m[1])+"-"+(+m[2])];
@@ -1576,6 +1621,12 @@ async function afterLoad(announce){
 }
 
 const openPicker = ()=>{ $("pptInput").value=""; $("pptInput").click(); };
+$("askCopy").onclick = async ()=>{
+  const pre = $("askText"); let ok = true;
+  try{ await navigator.clipboard.writeText(pre.textContent); }
+  catch(_){ pre.closest("details").open = true; getSelection().selectAllChildren(pre); ok = document.execCommand("copy"); } // 복사를 막은 브라우저: 글을 펼쳐 골라 둠
+  toast(ok ? "프롬프트를 복사했어요. AI에게 부탁하는 글 아래에 붙여 넣으세요." : "이 브라우저에서는 바로 복사할 수 없어요. 골라 둔 글을 복사해 주세요.", 6000);
+};
 $("pptDrop").onclick = openPicker;
 $("pptDrop").onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openPicker(); } };
 $("openOther").onclick = openPicker;
