@@ -62,7 +62,7 @@ try{
   got=await namesOf(); ok(!got.has("글상자") && got.has("사진"),"그림 채운 글 상자는 자리 아님");
   // 4) 같은 번호 사진 두 장 / 없는 번호
   await placeFiles([await photo("1-1.jpg"),await photo("1-1 또.jpg"),await photo("9-9.jpg")]);
-  ok(state.slots.filter(s=>s.photo).length===1 && /번호가 겹친 사진 1장/.test($("toast").textContent) && /9-9 자리가 없어서/.test($("toast").textContent),"겹친 번호·없는 번호는 넣지 않고 알림");
+  ok(state.slots.filter(s=>s.photo).length===1 && /번호나 이름이 겹친 사진 1장/.test($("toast").textContent) && /9-9 자리가 없어서/.test($("toast").textContent),"겹친 번호·없는 번호는 넣지 않고 알림");
   // 5) HTML: 번호 읽기, span으로 나뉜 이름표, 원래 <img> 크기 유지, fragment 유지
   const html='<!DOCTYPE html><html><body><section><h2>가</h2><p class="slot fragment" style="width:300px;height:200px">📷 1-2 [사진: 이글루]</p><p class="slot" style="width:300px;height:200px">📷 1-1 <span>[사진: 스키]</span></p></section><section><img src="a.jpg" width="300" height="200"></section></body></html>';
   await openFiles([new File([html],"x.html")]);

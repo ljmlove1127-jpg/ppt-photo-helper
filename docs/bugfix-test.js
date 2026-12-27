@@ -115,4 +115,17 @@ const asks=()=>{const e=new Event("beforeunload",{cancelable:true}); window.disp
 await openFiles([await three()]); q4.push(asks()); await placeFiles([await photo("1-1.jpg")]); q4.push(asks()); await $("saveBtn").onclick(); q4.push(asks()); state.slots[0].zoom=2; q4.push(asks()); ok(q4.join()==="false,true,false,true","저장하지 않은 사진이 있을 때만 창을 닫기 전에 물음",q4.join());
 const dropOn=async f=>{const dt=new DataTransfer(); dt.items.add(f); document.dispatchEvent(new DragEvent("drop",{dataTransfer:dt,bubbles:true,cancelable:true})); await new Promise(r=>setTimeout(r,250));}; let asked=0; const f2=await deck([sp(2,{...A,text:"[사진]"})],"","둘째.pptx");
 window.confirm=()=>{asked++;return false;}; await dropOn(f2); const n41=state.name; window.confirm=()=>{asked++;return true;}; await dropOn(f2); const n42=state.name; await dropOn(f2); ok(n41==="시험.pptx"&&n42==="둘째.pptx"&&asked===2,"저장하지 않은 사진이 있으면 다른 파일을 열기 전에 묻고, 아니라고 하면 그대로",[n41,n42,asked].join());
+// 2026-12-27 여러 방법으로 써 보다 찾은 것: 비슷한 이름, 카톡 사진 순서, 미리보기에 놓기
+const row=names=>deck([names.map((t,i)=>N(2+i,{x:.5+i*3,y:1,cx:2.5,cy:2.5,fill:"DDDDDD"},t?`[사진: ${t}]`:"[사진]")).join("")]), put5=()=>state.slots.map(s=>(s.name||s.num)+"←"+(s.photo?.name.replace(".jpg","")||"")).join(", ");
+for(const [slots,files,want,why,told=""] of [
+  [["소","곰","말"],["곰","말","소 1"],"소←소 1, 곰←곰, 말←말","한 글자 이름도 제자리로"],
+  [["귤","소"],["채소"],"귤←채소, 소←","한 글자 이름은 다른 낱말 속에 들어 있으면 아님"],
+  [["사과","사과나무","포도"],["사과나무1","사과나무2"],"사과←, 사과나무←사과나무1, 포도←","이름이 같은 둘째 사진은 다른 이름 자리에 넣지 않고 알림","사과나무2.jpg"],
+  [["포도","나무"],["가을나무","나무"],"포도←, 나무←나무","이름이 딱 맞는 사진이 먼저","가을나무.jpg"],
+  [["이글루","",""],["이글루1","이글루2"],"이글루←이글루1, 1-2←이글루2, 1-3←","이름이 같은 둘째 사진도 이름 없는 자리에는 순서대로"],
+  [["","",""],["카톡_345_01","카톡_345_02","카톡_345"],"1-1←카톡_345, 1-2←카톡_345_01, 1-3←카톡_345_02","카톡 묶음 사진은 번호 없는 첫 장부터"]]){
+  await openFiles([await row(slots)]); await placeFiles(await Promise.all(files.map(f=>photo(f+".jpg")))); ok(put5()===want&&$("toast").textContent.includes(told),why,put5()); }
+const dropBox=async(sel,i)=>{const dt=new DataTransfer(); dt.items.add(await photo("아무거나.jpg")); document.querySelectorAll(sel)[i].dispatchEvent(new DragEvent("drop",{dataTransfer:dt,bubbles:true,cancelable:true})); await new Promise(r=>setTimeout(r,250));};
+await openFiles([await row(["가","나","다"])]); await dropBox(".sheet .map .box",2); const p51=put5(); zoom(state.slides[0]); await dropBox("#zoom .map .box",1); const shown=!!document.querySelectorAll("#zoom .map .box")[1].style.backgroundImage; $("zoom").close();
+ok(p51==="가←, 나←, 다←아무거나"&&put5()==="가←, 나←아무거나, 다←아무거나"&&shown,"미리보기와 크게 보기 창의 번호 상자에 놓은 사진은 그 자리로",put5()+" 창에 보임 "+shown);
 }catch(e){O.push("XX  시험 중 오류 "+(e.stack||e).split("\n").slice(0,3).join(" "));} return O.join("\n");})()

@@ -24,6 +24,11 @@ refresh(s()); const im=document.querySelector(".mount .window img"); im.setPoint
 const ev=(t,x,y)=>im.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,bubbles:true}));
 ev("pointerdown",100,100);ev("pointermove",60,60);ev("pointerup",60,60);
 ok(s().px>0&&s().py>0,"끌면 가로·세로 모두 움직임",s().px.toFixed(1)+","+s().py.toFixed(1));
+// 손가락: 화면을 밀어 올릴 때 사진 위치·크기가 바뀌지 않고, 한 번 누른 사진만 움직임
+const card=()=>document.querySelector(".mount"), tp=(el,t,x,y)=>el.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:2,pointerType:"touch",bubbles:true})), swipe=()=>{tp(im,"pointerdown",60,60);tp(im,"pointermove",20,20);tp(im,"pointerup",20,20);}, pos=()=>s().px+","+s().py, p0=pos();
+swipe(); const p1=pos(), free=getComputedStyle(im).touchAction; im.click(); const held=getComputedStyle(im).touchAction; swipe(); const p2=pos(); tp(document.body,"pointerdown",0,0); swipe();
+ok(p1===p0&&free==="auto"&&held==="none"&&p2!==p1&&pos()===p2&&!card().matches(".held"),"손가락으로는 사진을 한 번 누른 다음에만 움직이고, 다른 곳을 누르면 놓음",[p0,free,p1,held,p2,pos()].join(" "));
+tp(bar(),"pointerdown",0,0); set(300); tp(bar(),"pointercancel",0,0); ok(s().zoom===2&&bar().value==="200","크기 막대 위에서 화면을 밀면 크기가 되돌아옴",s().zoom);
 await reanalyze(); ok(s().zoom===2&&s().px>0,"번호를 다시 매겨도 크기·위치 유지");
 // 전체 보이기: 절반으로
 document.querySelector('.mount [data-m="fit"]').click(); ok(s().zoom===1&&bar().max==="100","방식을 바꾸면 100%로"); set(50);
