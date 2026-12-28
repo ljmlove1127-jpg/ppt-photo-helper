@@ -128,4 +128,20 @@ for(const [slots,files,want,why,told=""] of [
 const dropBox=async(sel,i)=>{const dt=new DataTransfer(); dt.items.add(await photo("아무거나.jpg")); document.querySelectorAll(sel)[i].dispatchEvent(new DragEvent("drop",{dataTransfer:dt,bubbles:true,cancelable:true})); await new Promise(r=>setTimeout(r,250));};
 await openFiles([await row(["가","나","다"])]); await dropBox(".sheet .map .box",2); const p51=put5(); zoom(state.slides[0]); await dropBox("#zoom .map .box",1); const shown=!!document.querySelectorAll("#zoom .map .box")[1].style.backgroundImage; $("zoom").close();
 ok(p51==="가←, 나←, 다←아무거나"&&put5()==="가←, 나←아무거나, 다←아무거나"&&shown,"미리보기와 크게 보기 창의 번호 상자에 놓은 사진은 그 자리로",put5()+" 창에 보임 "+shown);
+// 2026-12-27 상자에 손으로 적은 이름표: 눈에 보이는 사진만 한 상자만 자리. 제목·설명 글·사진을 이미 덮은 상자는 아님
+const box=(id,x,text,o={})=>sp(id,{x,y:2,cx:3.5,cy:2.6,fill:"DDDDDD",text,...o}), over=(id,y,text)=>sp(id,{x:1.5,y,cx:2.5,cy:.5,text}), slotsIn=async s=>(await analyze(await (await deck([s])).arrayBuffer(),false,{})).slots.map(v=>v.num+":"+v.name+(v.lost?"!":"")).join(" ");
+for(const [s,want,why] of [
+  [box(2,.5,"사진")+box(3,4.5,"사진1")+box(4,8.5,"사진: 이글루"),"1-1: 1-2:사진1 1-3:이글루","'사진', '사진1', '사진: 이름'"],
+  [box(2,.5,"(사진: 눈사람)")+box(3,4.5,"[사진 이글루]")+box(4,8.5,["사진 2","사진을 넣어 주세요"]),"1-1:눈사람 1-2:이글루 1-3:사진 2","괄호, 쌍점을 빠뜨린 것, 안내 문장"],
+  [box(2,1,"사진 1-2")+box(3,5,"사진 1-1 소"),"1-1:소 1-2:","적힌 번호"],
+  [box(2,1,"")+over(3,2.6,"사진 1")+over(4,3.2,"사진을 넣어 주세요"),"1-1:사진 1","빈 상자에 글을 따로 얹은 것"],
+  [sp(2,{x:.3,y:1,cx:12.6,cy:5,fill:"FFFFFF"})+box(3,.8,"사진1")+box(4,4.8,"[사진: 곰]")+box(5,8.8,"📷 사진: 말"),"1-1:사진1 1-2:곰 1-3:말","판 위에 올린 상자는 판이 아니라 상자마다"],
+  [sp(2,{x:0,y:0,cx:13.3,cy:1.1,fill:"DDDDDD",text:"사진"})+sp(3,{x:.6,y:1.5,cx:2.2,cy:.7,fill:"DDDDDD",text:"사진1"})+sp(4,{x:4,y:2,cx:3.5,cy:2.6,text:"사진: 홍길동"})+box(5,8.5,"사진",{ph:'<p:ph type="title"/>'}),"","제목 띠, 작은 칸, 색 없는 글, 제목 틀"],
+  [box(2,.5,"사진 찍기")+box(3,4.5,"사진 3-4세 놀이")+box(4,8.5,"그림"),"","다른 뜻으로 쓴 글"],
+  [box(2,1,"사진")+pic(3,{x:.9,y:1.9,cx:3.7,cy:2.8})+sp(4,{x:6,y:1,cx:5,cy:5.5,fill:"DDDDDD"})+pic(5,{x:6.3,y:1.3,cx:4.4,cy:3.3})+sp(6,{x:6.3,y:5,cx:4.4,cy:.6,text:"사진1"}),"","이미 사진을 덮은 상자, 사진과 설명이 든 카드"]]){
+  const got=await slotsIn(s); ok(got===want,(want?"자리: ":"자리 아님: ")+why,got); }
+await openFiles([await deck([box(2,.5,"사진1")+box(3,4.5,"사진2")+box(4,8.5,"사진")])]); await placeFiles(await Promise.all(["사진12.jpg","사진02.jpg","사진1 (2).jpg","사진1.jpg"].map(photo)));
+ok(put5()==="사진1←사진1, 사진2←사진02, 1-3←사진1 (2)"&&/1장은 남았어요/.test($("toast").textContent),"사진1.jpg·사진02.jpg는 적힌 상자로, 사진12.jpg는 '사진1'로 가지 않음",put5()+" "+$("toast").textContent);
+await openFiles([await deck([box(2,.5,["사진",": 소"])])]); const nameWas=state.slots[0].name; state.slots[0].name="곰"; const said=[...(await saved()).matchAll(/<a:t>([^<]*)</g)].map(m=>m[1]).join("|"); ok(nameWas==="소"&&said==="[사진: 곰]","이름을 바꿔 저장하면 상자에 적힌 글도 바뀜",said);
+const pdfName=s=>pdfLabel({texts:[{s,x:.5,y:.5}]},0,0,1,1).name; ok(pdfName("사진: 이글루")==="이글루"&&pdfName("사진")===""&&pdfName("사진 9-1 고구마 캐기")==="고구마 캐기","PDF에 손으로 적은 이름도 같게 읽음");
 }catch(e){O.push("XX  시험 중 오류 "+(e.stack||e).split("\n").slice(0,3).join(" "));} return O.join("\n");})()
